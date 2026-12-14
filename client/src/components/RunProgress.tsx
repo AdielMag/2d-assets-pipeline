@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { storageUrl } from '../api'
 import type { ProgressEvent } from '../api'
@@ -47,6 +48,7 @@ function stepDetails(data: StepData | undefined) {
 }
 
 function CopyButton({ text }: { text: string }) {
+  const tr = useTranslate()
   const [copied, setCopied] = useState(false)
   return (
     <button
@@ -62,7 +64,7 @@ function CopyButton({ text }: { text: string }) {
         borderRadius: 5, padding: '2px 7px', fontSize: 10, cursor: 'pointer', flexShrink: 0,
       }}
     >
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? tr('Copied') : tr('Copy')}
     </button>
   )
 }
@@ -109,6 +111,7 @@ export function RunProgress({
   onStop?: () => void
   runs?: StoredRun[]
 }) {
+  const tr = useTranslate()
   const [selectedRunId, setSelectedRunId] = useState<string>('')
   const [openStep, setOpenStep] = useState<number | null>(null)
   const [lightbox, setLightbox] = useState<string | null>(null)
@@ -194,7 +197,7 @@ export function RunProgress({
           }}
         />
         <span style={{ fontSize: 12, fontWeight: 600 }}>
-          {isActive ? (current?.message || 'Starting…') : failed ? `Finished with ${failed} error${failed === 1 ? '' : 's'}` : 'Finished'}
+          {isActive ? (current?.message || tr('Starting…')) : failed ? tr('Finished with {0} error{1}', failed, failed === 1 ? '' : 's') : tr('Finished')}
         </span>
         {percent != null && (
           <span style={{ fontSize: 11, color: 'var(--muted)' }}>{completedSteps}/{totalSteps} · {percent}%</span>
@@ -206,14 +209,14 @@ export function RunProgress({
               fontSize: 10, fontWeight: 700, color: 'var(--warm)', border: '1px solid #5d4415',
               background: 'rgba(245,166,35,0.1)', borderRadius: 5, padding: '2px 7px',
             }}
-            title="The image provider's quota or rate limit was reached — the run stopped early."
+            title={tr("The image provider's quota or rate limit was reached — the run stopped early.")}
           >
-            ⚠ Quota reached
+            {tr('⚠ Quota reached')}
           </span>
         )}
         {elapsed > 0 && <span style={{ fontSize: 11, color: 'var(--muted)' }}>⏱ {fmtSecs(elapsed)}</span>}
         {totalTokens > 0 && (
-          <span style={{ fontSize: 11, color: 'var(--muted)' }} title="Estimated tokens across all steps">
+          <span style={{ fontSize: 11, color: 'var(--muted)' }} title={tr('Estimated tokens across all steps')}>
             🪙 {fmtTokens(totalTokens)}
           </span>
         )}
@@ -221,16 +224,16 @@ export function RunProgress({
           <select
             value={displayRun?.id ?? ''}
             onChange={(e) => setSelectedRunId(e.target.value)}
-            title="Show an earlier run"
+            title={tr('Show an earlier run')}
             style={{
               fontSize: 10.5, background: 'var(--input)', color: 'var(--muted)',
               border: '1px solid var(--border-2)', borderRadius: 5, padding: '3px 5px', maxWidth: 150,
             }}
           >
-            {items.length > 0 && <option value="">Current run</option>}
+            {items.length > 0 && <option value="">{tr('Current run')}</option>}
             {runs.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.active ? 'Running…' : new Date(r.timestamp).toLocaleTimeString()}
+                {r.active ? tr('Running…') : new Date(r.timestamp).toLocaleTimeString()}
               </option>
             ))}
           </select>
@@ -244,7 +247,7 @@ export function RunProgress({
               borderRadius: 5, padding: '3px 9px', fontSize: 10.5, fontWeight: 600, cursor: 'pointer',
             }}
           >
-            ⏹ Stop
+            {tr('⏹ Stop')}
           </button>
         )}
       </div>
@@ -329,16 +332,16 @@ export function RunProgress({
                 {isOpen && details && (
                   <div style={{ padding: '4px 12px 12px', background: '#181b21' }}>
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 8, fontSize: 10.5, color: 'var(--muted)' }}>
-                      {details.provider && <span>Provider: <strong style={{ color: 'var(--text-3)' }}>{details.provider}</strong></span>}
-                      {details.model && <span>Model: <strong style={{ color: 'var(--text-3)' }}>{details.model}</strong></span>}
-                      {details.backend && <span>Backend: <strong style={{ color: 'var(--text-3)' }}>{details.backend}</strong></span>}
-                      {details.method && <span>Method: <strong style={{ color: 'var(--text-3)' }}>{details.method}</strong></span>}
-                      {details.tokens?.total ? <span>Tokens: <strong style={{ color: 'var(--text-3)' }}>{fmtTokens(details.tokens.total)}</strong></span> : null}
+                      {details.provider && <span>{tr('Provider:')} <strong style={{ color: 'var(--text-3)' }}>{details.provider}</strong></span>}
+                      {details.model && <span>{tr('Model:')} <strong style={{ color: 'var(--text-3)' }}>{details.model}</strong></span>}
+                      {details.backend && <span>{tr('Backend:')} <strong style={{ color: 'var(--text-3)' }}>{details.backend}</strong></span>}
+                      {details.method && <span>{tr('Method:')} <strong style={{ color: 'var(--text-3)' }}>{details.method}</strong></span>}
+                      {details.tokens?.total ? <span>{tr('Tokens:')} <strong style={{ color: 'var(--text-3)' }}>{fmtTokens(details.tokens.total)}</strong></span> : null}
                     </div>
                     {details.refs.length > 0 && (
                       <div style={{ marginBottom: 8 }}>
                         <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--muted-2)', letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: 4 }}>
-                          References sent
+                          {tr('References sent')}
                         </div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {details.refs.map((r, i) => (

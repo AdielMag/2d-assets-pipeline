@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, ASSET_TYPES, storageUrl, TYPE_DOT, TYPE_LABEL } from '../../api'
 import type { AssetType, LlmSelection, Region, SplitProposal } from '../../api'
@@ -37,6 +38,7 @@ export function StepElements({
   proposals: SplitProposal[] | null
   setProposals: (p: SplitProposal[] | null) => void
 }) {
+  const tr = useTranslate()
   const [local, setLocal] = useState<Region[]>([])
   const [llm, setLlm] = useState<LlmSelection>({})
   const [cropPath, setCropPath] = useState('')
@@ -97,12 +99,12 @@ export function StepElements({
         api.regionCrop(newSelectedId).then(({ path }) => setCropPath(path)).catch(() => {})
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save changes')
+      setError(e instanceof Error ? e.message : tr('Could not save changes'))
     } finally {
       setSaving(false)
       setIsDirty(false)
     }
-  }, [mockup, local, saving, selectedRegionId, reload, setError, setSelectedRegionId])
+  }, [mockup, local, saving, selectedRegionId, reload, setError, setSelectedRegionId, tr])
 
   useEffect(() => {
     onSavePending?.(hasChanges ? saveChanges : null)
@@ -181,7 +183,7 @@ export function StepElements({
       const created = updated.regions.filter((r) => !before.has(r.id)).map((r) => r.id)
       setSelectedRegionId(created[0] ?? null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not apply the splits')
+      setError(e instanceof Error ? e.message : tr('Could not apply the splits'))
     } finally {
       setApplying(false)
     }
@@ -237,8 +239,8 @@ export function StepElements({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 8 }}>
           <div className="field-label" style={{ marginBottom: 0 }}>
             {ghosts.length > 0
-              ? 'Dashed boxes are the sub-assets a split would create'
-              : `${local.length} element${local.length === 1 ? '' : 's'} on this screen`}
+              ? tr('Dashed boxes are the sub-assets a split would create')
+              : tr('{0} element{1} on this screen', local.length, local.length === 1 ? '' : 's')}
           </div>
           <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
             {local.length > 0 && (
@@ -247,9 +249,9 @@ export function StepElements({
                 disabled={busy !== 'idle' || applying}
                 onClick={propose}
                 style={{ padding: '5px 11px', fontSize: 11.5 }}
-                title="Check the current boxes for pieces that should be their own asset"
+                title={tr('Check the current boxes for pieces that should be their own asset')}
               >
-                {busy === 'proposing' ? 'Looking…' : 'Check for sub-assets'}
+                {busy === 'proposing' ? tr('Looking…') : tr('Check for sub-assets')}
               </button>
             )}
             <button
@@ -257,12 +259,12 @@ export function StepElements({
               disabled={busy !== 'idle' || applying}
               onClick={detect}
               style={{ padding: '5px 11px', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 5 }}
-              title={`Vision-detect every reusable element, then check them for sub-assets (${llm.provider ?? 'default model'})`}
+              title={tr('Vision-detect every reusable element, then check them for sub-assets ({0})', llm.provider ?? tr('default model'))}
             >
               <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <circle cx="7" cy="7" r="5" /><line x1="11" y1="11" x2="15" y2="15" />
               </svg>
-              {busy === 'detecting' ? 'Finding elements…' : local.length ? 'Detect again' : 'Find elements'}
+              {busy === 'detecting' ? tr('Finding elements…') : local.length ? tr('Detect again') : tr('Find elements')}
             </button>
           </div>
         </div>
@@ -279,7 +281,7 @@ export function StepElements({
           onDelete={remove}
         />
         <div style={{ fontSize: 11.5, color: 'var(--muted-2)', marginTop: 8 }}>
-          Drag on the screen to add an element · drag a handle to resize · arrows nudge · Delete removes
+          {tr('Drag on the screen to add an element · drag a handle to resize · arrows nudge · Delete removes')}
         </div>
       </div>
 
@@ -307,7 +309,7 @@ export function StepElements({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 320, overflowY: 'auto' }}>
             {local.length === 0 && (
               <div style={{ fontSize: 12, color: 'var(--muted)', padding: '6px 2px' }}>
-                Nothing here yet — press <strong>Find elements</strong>, or drag a box on the screen.
+                {tr('Nothing here yet — press')} <strong>{tr('Find elements')}</strong>{tr(', or drag a box on the screen.')}
               </div>
             )}
             {local.map((r) => (
@@ -349,7 +351,7 @@ export function StepElements({
                   onChange={(e) => rename(selected.id, e.target.value)}
                 />
                 <div style={{ fontSize: 10.5, color: 'var(--muted)', marginTop: 4 }}>
-                  {selected.resolution || 'auto'} · from the screenshot
+                  {selected.resolution || 'auto'} {tr('· from the screenshot')}
                 </div>
               </div>
             </div>
@@ -371,7 +373,7 @@ export function StepElements({
               style={{ padding: '4px 10px', fontSize: 11 }}
               onClick={() => remove(selected.id)}
             >
-              Delete element
+              {tr('Delete element')}
             </button>
           </div>
         )}
@@ -387,7 +389,7 @@ export function StepElements({
             disabled={saving}
             onClick={saveChanges}
           >
-            {saving ? 'Saving changes…' : '💾 Save changes'}
+            {saving ? tr('Saving changes…') : tr('💾 Save changes')}
           </button>
         )}
 
@@ -400,7 +402,7 @@ export function StepElements({
             next()
           }}
         >
-          {hasChanges ? 'Save changes & next →' : 'Next: build these elements →'}
+          {hasChanges ? tr('Save changes & next →') : tr('Next: build these elements →')}
         </button>
       </div>
     </div>

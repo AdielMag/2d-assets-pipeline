@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { api, storageUrl } from '../../api'
 import type { Atlas, ReuseCandidate } from '../../api'
@@ -24,6 +25,7 @@ export function StepBuild({
   project, mockup, atlases, atlasId, setAtlasId, reload, busy, progress, stop, runStream,
   runs, previewPath, next, refreshPreview,
 }: StepProps) {
+  const tr = useTranslate()
   const [provider, setProvider] = useState('higgsfield')
   const [model, setModel] = useState('')
   const [visualModel, setVisualModel] = useState('')
@@ -64,7 +66,7 @@ export function StepBuild({
   if (!mockup) return null
 
   const newDomain = async () => {
-    const name = window.prompt('Name this domain (e.g. Common, Store, Lobby)')
+    const name = window.prompt(tr('Name this domain (e.g. Common, Store, Lobby)'))
     if (!name) return
     const a = await api.createAtlas(project.id, { name })
     await reload()
@@ -105,7 +107,7 @@ export function StepBuild({
         return
       }
     } catch (e) {
-      console.error('Could not check for reusable assets', e)
+      console.error(tr('Could not check for reusable assets'), e)
     } finally {
       setCheckingReuse(false)
     }
@@ -118,8 +120,8 @@ export function StepBuild({
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 20, alignItems: 'start' }}>
       <div>
         <div className="field-label">
-          {built} of {regions.length} element{regions.length === 1 ? '' : 's'} placed
-          {built < regions.length && ' · the original shows faintly behind what has been cut so far'}
+          {tr('{0} of {1} element{2} placed', built, regions.length, regions.length === 1 ? '' : 's')}
+          {built < regions.length && tr(' · the original shows faintly behind what has been cut so far')}
         </div>
         <div
           className="checkerboard"
@@ -149,7 +151,7 @@ export function StepBuild({
             />
           ) : (
             <div style={{ position: 'relative', color: 'var(--muted-2)', fontSize: 12.5, textAlign: 'center', padding: 20 }}>
-              Nothing built yet.<br />The rebuilt screen appears here as each element is cut out.
+              {tr('Nothing built yet.')}<br />{tr('The rebuilt screen appears here as each element is cut out.')}
             </div>
           )}
         </div>
@@ -157,7 +159,7 @@ export function StepBuild({
 
       <div>
         <div className="card" style={{ padding: 14, marginBottom: 12 }}>
-          <div className="field-label">Save the assets into</div>
+          <div className="field-label">{tr('Save the assets into')}</div>
           <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
             <select
               className="input"
@@ -165,23 +167,21 @@ export function StepBuild({
               value={atlasId ?? ''}
               onChange={(e) => setAtlasId(e.target.value ? Number(e.target.value) : null)}
             >
-              <option value="">Choose a domain…</option>
+              <option value="">{tr('Choose a domain…')}</option>
               {flat.map(({ atlas, depth }) => (
                 <option key={atlas.id} value={atlas.id}>{'— '.repeat(depth)}{atlas.name}</option>
               ))}
             </select>
             <button className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: 11.5 }} onClick={newDomain}>
-              + New
+              {tr('+ New')}
             </button>
           </div>
 
           <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 12 }}>
             {pending === 0
-              ? 'Every element already has an asset.'
-              : `${pending} element${pending === 1 ? '' : 's'} to build${built ? `, ${built} already done` : ''}.`}
-            {' '}Elements are cut straight out of the screenshot, so they keep the original
-            pixels and cost no provider quota. If something here matches an asset already in
-            this domain or a parent domain, you get to approve that swap before it happens.
+              ? tr('Every element already has an asset.')
+              : tr('{0} element{1} to build{2}.', pending, pending === 1 ? '' : 's', built ? tr(', {0} already done', built) : '')}
+            {' '}{tr('Elements are cut straight out of the screenshot, so they keep the original pixels and cost no provider quota. If something here matches an asset already in this domain or a parent domain, you get to approve that swap before it happens.')}
           </div>
 
           {generateCount > 0 && (
@@ -202,12 +202,12 @@ export function StepBuild({
           {generateCount > 0 && provider === 'higgsfield' && (
             <div style={{ fontSize: 10.5, color: 'var(--muted)', marginBottom: 12 }}>
               {generateCount === 0
-                ? '🪙 Free — every pending element is extracted, not generated.'
+                ? tr('🪙 Free — every pending element is extracted, not generated.')
                 : perCall.loading
-                  ? '🪙 Estimating cost…'
+                  ? tr('🪙 Estimating cost…')
                   : totalCredits != null
-                    ? `🪙 ~${fmtCredits(totalCredits)} credit${totalCredits === 1 ? '' : 's'} for ${generateCount} element${generateCount === 1 ? '' : 's'} marked to generate (the rest are free extracts)`
-                    : `${generateCount} element${generateCount === 1 ? '' : 's'} marked to generate — cost unavailable`}
+                    ? tr('🪙 ~{0} credit{1} for {2} element{3} marked to generate (the rest are free extracts)', fmtCredits(totalCredits), totalCredits === 1 ? '' : 's', generateCount, generateCount === 1 ? '' : 's')
+                    : tr('{0} element{1} marked to generate — cost unavailable', generateCount, generateCount === 1 ? '' : 's')}
             </div>
           )}
 
@@ -217,7 +217,7 @@ export function StepBuild({
               style={{ width: '100%', fontWeight: 700, padding: 11, background: '#e5484d', color: '#fff' }}
               onClick={stop}
             >
-              ⏹ Stop
+              {tr('⏹ Stop')}
             </button>
           ) : (
             <button
@@ -227,13 +227,13 @@ export function StepBuild({
               onClick={build}
             >
               {checkingReuse
-                ? 'Checking the library…'
-                : pending === 0 ? 'Rebuild all elements' : `Build ${pending} element${pending === 1 ? '' : 's'}`}
+                ? tr('Checking the library…')
+                : pending === 0 ? tr('Rebuild all elements') : tr('Build {0} element{1}', pending, pending === 1 ? '' : 's')}
             </button>
           )}
           {atlasId == null && (
             <div style={{ fontSize: 11, color: 'var(--warm)', marginTop: 8, textAlign: 'center' }}>
-              Pick a domain first.
+              {tr('Pick a domain first.')}
             </div>
           )}
         </div>
@@ -244,7 +244,7 @@ export function StepBuild({
 
         {built > 0 && busy === 'idle' && (
           <button className="btn btn-secondary" style={{ width: '100%', padding: 9 }} onClick={next}>
-            Continue to Text →
+            {tr('Continue to Text →')}
           </button>
         )}
       </div>

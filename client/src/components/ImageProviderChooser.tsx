@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { ImageProviderInfo, ModelParamSpec } from '../api'
@@ -128,6 +129,7 @@ export default function ImageProviderChooser({
   onChangeParams?: (params: Record<string, string>) => void
   compact?: boolean
 }) {
+  const tr = useTranslate()
   const providers = useImageProviders()
   const current = providers.find((p) => p.name === provider) ?? providers[0]
 
@@ -220,7 +222,7 @@ export default function ImageProviderChooser({
           <div
             className={`${segClass}${provider === 'antigravity' ? ' active' : ''}`}
             onClick={() => selectProvider('antigravity')}
-            title="Google Antigravity CLI Agent (Unlimited free sprite generation with Gemini 3.6 Flash / Pro)"
+            title={tr('Google Antigravity CLI Agent (Unlimited free sprite generation with Gemini 3.6 Flash / Pro)')}
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
               flex: '0 0 auto', padding: compact ? '7px 12px' : '9px 16px',
@@ -231,7 +233,7 @@ export default function ImageProviderChooser({
           <div
             className={`${segClass}${provider === 'higgsfield' ? ' active' : ''}`}
             onClick={() => selectProvider('higgsfield')}
-            title="Higgsfield API (Soul model — billed against your Higgsfield plan credits)"
+            title={tr('Higgsfield API (Soul model — billed against your Higgsfield plan credits)')}
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
               flex: '0 0 auto', padding: compact ? '7px 12px' : '9px 16px',
@@ -249,7 +251,7 @@ export default function ImageProviderChooser({
               if (onChangeModel) onChangeModel(newModel)
               api.saveProviderSettings({ provider_models: { [provider]: newModel } }).catch(() => {})
             }}
-            title="Select 2D asset rendering agent model"
+            title={tr('Select 2D asset rendering agent model')}
           >
             {availableModels.map((m) => (
               <option key={m} value={m} title={IMAGE_MODEL_INFO[m]?.perf ?? m}>
@@ -281,10 +283,10 @@ export default function ImageProviderChooser({
         ))}
         {provider === 'higgsfield' && current?.credits != null && (
           <span
-            title="Remaining Higgsfield plan credits"
+            title={tr('Remaining Higgsfield plan credits')}
             style={{ fontSize: 10.5, color: 'var(--muted)', flexShrink: 0, whiteSpace: 'nowrap' }}
           >
-            🪙 {current.credits} credits left
+            🪙 {current.credits} {tr('credits left')}
           </span>
         )}
         {provider === 'antigravity' && availableVisualModels.length > 0 && (
@@ -296,11 +298,11 @@ export default function ImageProviderChooser({
               if (onChangeVisualModel) onChangeVisualModel(newVisualModel)
               api.saveProviderSettings({ provider_visual_models: { [provider]: newVisualModel } }).catch(() => {})
             }}
-            title="Select visual / image generation model (injected into prompt)"
+            title={tr('Select visual / image generation model (injected into prompt)')}
           >
             {availableVisualModels.map((vm) => (
               <option key={vm} value={vm}>
-                {vm === 'auto' ? 'Visual: Auto (Default)' : `Visual: ${vm}`}
+                {vm === 'auto' ? tr('Visual: Auto (Default)') : tr('Visual: {0}', vm)}
               </option>
             ))}
           </select>

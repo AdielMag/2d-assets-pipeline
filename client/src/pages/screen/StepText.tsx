@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, storageUrl, TYPE_DOT } from '../../api'
 import type { Asset, Label, Region, StepStatus } from '../../api'
@@ -60,6 +61,7 @@ const CHOICES: { id: TextMode; label: string; hint: string }[] = [
 export function StepText({
   project, mockup, busy, progress, stop, runStream, runs, previewPath, reload, refreshPreview, next,
 }: StepProps) {
+  const tr = useTranslate()
   const [provider, setProvider] = useState('higgsfield')
   const [model, setModel] = useState('')
   const [visualModel, setVisualModel] = useState('')
@@ -218,11 +220,11 @@ export function StepText({
       <div className="card" style={{ padding: 16, maxWidth: 440 }}>
         <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 14 }}>
           {nothingBuilt
-            ? 'Nothing built yet — go back to Build first.'
-            : 'No text was detected on any built element — nothing to remove here.'}
+            ? tr('Nothing built yet — go back to Build first.')
+            : tr('No text was detected on any built element — nothing to remove here.')}
         </div>
         <button className="btn btn-accent" style={{ width: '100%', fontWeight: 700, padding: 10 }} onClick={next}>
-          Skip this step →
+          {tr('Skip this step →')}
         </button>
       </div>
     )
@@ -252,7 +254,7 @@ export function StepText({
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 20, alignItems: 'start' }}>
       <div>
         <div className="field-label">
-          Choose what happens to each element's lettering, then apply it
+          {tr("Choose what happens to each element's lettering, then apply it")}
         </div>
         <div
           className="checkerboard"
@@ -270,7 +272,7 @@ export function StepText({
             />
           ) : (
             <div style={{ position: 'relative', color: 'var(--muted-2)', fontSize: 12.5, textAlign: 'center', padding: 20 }}>
-              Nothing built yet.
+              {tr('Nothing built yet.')}
             </div>
           )}
         </div>
@@ -279,7 +281,7 @@ export function StepText({
       <div>
         <div className="card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-            {markedGroups.length} of {groups.length} element{groups.length === 1 ? '' : 's'} marked
+            {tr('{0} of {1} element{2} marked', markedGroups.length, groups.length, groups.length === 1 ? '' : 's')}
           </div>
           {status && textNeeded > 0 && (
             <div style={{ fontSize: 11, marginBottom: 8, lineHeight: 1.7 }}>
@@ -287,16 +289,16 @@ export function StepText({
                 <span style={{ color: '#3dd68c' }}>✓ {textDone} done</span>
                 <span style={{ color: 'var(--muted-2)' }}> · </span>
                 <span style={{ color: textNeeded - textDone ? '#e0c15c' : 'var(--muted)' }}>
-                  {textNeeded - textDone} still to do
+                  {textNeeded - textDone} {tr('still to do')}
                 </span>
-                <span style={{ color: 'var(--muted-2)' }}> of {textNeeded} with text work</span>
+                <span style={{ color: 'var(--muted-2)' }}> {tr('of')} {textNeeded} {tr('with text work')}</span>
               </div>
               {spritesExpected > 0 && (
                 <div style={{ color: 'var(--muted)' }}>
-                  Text sprites: {spritesReady} of {spritesExpected} generated
+                  {tr('Text sprites:')} {spritesReady} {tr('of')} {spritesExpected} {tr('generated')}
                   {spritesExpected > spritesReady && (
                     <span style={{ color: '#e0c15c' }}>
-                      {' '}· {spritesExpected - spritesReady} missing
+                      {' '}· {spritesExpected - spritesReady} {tr('missing')}
                     </span>
                   )}
                 </div>
@@ -304,10 +306,7 @@ export function StepText({
             </div>
           )}
           <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 10 }}>
-            Each caption on an element gets its own Keep / Remove / Extract choice. Keep
-            leaves it baked in as drawn — free. An element with anything marked Remove or
-            Extract redraws once through the provider (plus one further call per caption
-            extracted) the moment you apply it, right here.
+            {tr('Each caption on an element gets its own Keep / Remove / Extract choice. Keep leaves it baked in as drawn — free. An element with anything marked Remove or Extract redraws once through the provider (plus one further call per caption extracted) the moment you apply it, right here.')}
           </div>
 
           <label style={{
@@ -322,11 +321,10 @@ export function StepText({
               style={{ marginTop: 1 }}
             />
             <span>
-              Redo elements already cleaned.
+              {tr('Redo elements already cleaned.')}
               {' '}
               <span style={{ color: 'var(--muted-2)' }}>
-                Off, applying again only buys the captions that are still missing — an
-                element that came through the last run is left alone.
+                {tr('Off, applying again only buys the captions that are still missing — an element that came through the last run is left alone.')}
               </span>
             </span>
           </label>
@@ -348,13 +346,13 @@ export function StepText({
             <div style={{ fontSize: 10.5, color: 'var(--muted)', marginBottom: 12 }}>
               🪙{' '}
               {perCall.loading
-                ? 'Estimating cost…'
+                ? tr('Estimating cost…')
                 : perCall.credits != null
                   ? [
                       selectedRunnable > 0 && `~${fmtCredits(perCall.credits * callsForRun(Array.from(selected)))} for ${selected.size} selected`,
-                      markedGroups.length > 0 && `~${fmtCredits(perCall.credits * callsForRun(groups.map((g) => g.region.id)))} for all marked`,
+                      markedGroups.length > 0 && tr('~{0} for all marked', fmtCredits(perCall.credits * callsForRun(groups.map((g) => g.region.id)))),
                     ].filter(Boolean).join(' · ')
-                  : 'Cost unavailable'}
+                  : tr('Cost unavailable')}
             </div>
           )}
 
@@ -364,7 +362,7 @@ export function StepText({
               style={{ width: '100%', fontWeight: 700, padding: 11, background: '#e5484d', color: '#fff' }}
               onClick={stop}
             >
-              ⏹ Stop
+              {tr('⏹ Stop')}
             </button>
           ) : (
             <>
@@ -374,14 +372,14 @@ export function StepText({
                 disabled={selected.size === 0}
                 onClick={() => apply(Array.from(selected))}
               >
-                Apply to {selected.size || ''} selected{selectedRunnable !== selected.size && selected.size > 0 ? ` (${selectedRunnable} will redraw)` : ''}
+                {tr('Apply to')} {selected.size || ''} {tr('selected')}{selectedRunnable !== selected.size && selected.size > 0 ? tr(' ({0} will redraw)', selectedRunnable) : ''}
               </button>
               <button
                 className="btn btn-secondary"
                 style={{ width: '100%', padding: 9 }}
                 onClick={() => apply(groups.map((g) => g.region.id))}
               >
-                Apply to all {groups.length} element{groups.length === 1 ? '' : 's'}
+                {tr('Apply to all {0} element{1}', groups.length, groups.length === 1 ? '' : 's')}
               </button>
             </>
           )}
@@ -393,9 +391,9 @@ export function StepText({
 
         <div className="card" style={{ padding: 12, marginTop: 12 }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Elements with text</span>
+            <span>{tr('Elements with text')}</span>
             <button className="pill" style={{ padding: '3px 8px', fontSize: 10.5 }} onClick={toggleAll}>
-              {allSelected ? 'Deselect all' : 'Select all'}
+              {allSelected ? tr('Deselect all') : tr('Select all')}
             </button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 440, overflowY: 'auto', paddingRight: 2 }}>
@@ -439,7 +437,7 @@ export function StepText({
                       <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 2 }}>
                         <span style={{ width: 5, height: 5, borderRadius: '50%', background: TYPE_DOT[region.asset_type] }} />
                         <span style={{ fontSize: 10, color: 'var(--muted-2)' }}>
-                          {labels.length} caption{labels.length === 1 ? '' : 's'}
+                          {tr('{0} caption{1}', labels.length, labels.length === 1 ? '' : 's')}
                         </span>
                         {/* Where this element actually stands, so a run that stopped
                             partway is legible without opening every asset. */}
@@ -453,30 +451,30 @@ export function StepText({
                             }}>
                               {statusFor[region.id]?.text_done ? '✓ done'
                                 : statusFor[region.id]?.text_cleaned
-                                  ? `cleaned · ${statusFor[region.id]!.missing_sprites.length} sprite${statusFor[region.id]!.missing_sprites.length === 1 ? '' : 's'} missing`
-                                  : 'not applied'}
+                                  ? tr('cleaned · {0} sprite{1} missing', statusFor[region.id]!.missing_sprites.length, statusFor[region.id]!.missing_sprites.length === 1 ? '' : 's')
+                                  : tr('not applied')}
                             </span>
                           </>
                         )}
                       </div>
                     </div>
                     {isRunningNow ? (
-                      <span style={{ fontSize: 10, color: 'var(--accent)', flexShrink: 0 }}>Removing…</span>
+                      <span style={{ fontSize: 10, color: 'var(--accent)', flexShrink: 0 }}>{tr('Removing…')}</span>
                     ) : isSaving ? (
-                      <span style={{ fontSize: 10, color: 'var(--muted)', flexShrink: 0 }}>Saving…</span>
+                      <span style={{ fontSize: 10, color: 'var(--muted)', flexShrink: 0 }}>{tr('Saving…')}</span>
                     ) : busy !== 'texting' && (
                       <button
                         className="btn btn-secondary"
                         style={{ padding: '3px 8px', fontSize: 10.5, flexShrink: 0 }}
                         title={statusFor[region.id]?.text_done
-                          ? 'Already applied — this redraws it a second time'
-                          : 'Save these choices and apply them to this element'}
+                          ? tr('Already applied — this redraws it a second time')
+                          : tr('Save these choices and apply them to this element')}
                         // Explicitly forced: asking for one named element is a decision
                         // about that element, so it must do something even when the
                         // element is already done.
                         onClick={() => apply([region.id], true)}
                       >
-                        {statusFor[region.id]?.text_done ? 'Redo' : 'Apply'}
+                        {statusFor[region.id]?.text_done ? tr('Redo') : tr('Apply')}
                       </button>
                     )}
                   </div>
@@ -502,13 +500,13 @@ export function StepText({
                                 marginLeft: 5,
                                 color: spriteReady(region.id, label.id) ? '#3dd68c' : '#e0c15c',
                               }}>
-                                {spriteReady(region.id, label.id) ? '✓ sprite' : '⚠ no sprite yet'}
+                                {spriteReady(region.id, label.id) ? '✓ sprite' : tr('⚠ no sprite yet')}
                               </span>
                             )}
                           </span>
                           <div
                             style={{ display: 'flex', gap: 3, flexShrink: 0 }}
-                            title={choice ? CHOICES.find((c) => c.id === choice)?.hint : 'Lettering stays baked into the frame'}
+                            title={choice ? tr(CHOICES.find((c) => c.id === choice)?.hint ?? '') : tr('Lettering stays baked into the frame')}
                           >
                             <button
                               className="btn"
@@ -520,7 +518,7 @@ export function StepText({
                                 background: choice === null ? 'var(--bg-2, rgba(255,255,255,0.06))' : 'transparent',
                               }}
                             >
-                              Keep
+                              {tr('Keep')}
                             </button>
                             {CHOICES.map((c) => (
                               <button
@@ -534,7 +532,7 @@ export function StepText({
                                   background: choice === c.id ? 'rgba(255,159,74,0.14)' : 'transparent',
                                 }}
                               >
-                                {c.label}
+                                {tr(c.label)}
                               </button>
                             ))}
                           </div>
@@ -549,13 +547,12 @@ export function StepText({
         </div>
 
         <div style={{ fontSize: 11, color: 'var(--muted-2)', lineHeight: 1.5, margin: '10px 0' }}>
-          A wrong removal can&apos;t be undone once it's applied — the element is redrawn from
-          whatever is currently built, not the original screenshot.
+          {tr("A wrong removal can't be undone once it's applied — the element is redrawn from whatever is currently built, not the original screenshot.")}
         </div>
 
         {busy === 'idle' && (
           <button className="btn btn-secondary" style={{ width: '100%', padding: 9 }} onClick={next}>
-            Continue →
+            {tr('Continue →')}
           </button>
         )}
       </div>

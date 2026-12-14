@@ -1,14 +1,16 @@
+import { useTranslate } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import type { ImageProviderInfo, LlmProviderInfo, ProvidersInfo, ProviderSettingsPatch } from '../api'
 import { PROVIDER_LOGOS } from '../components/ProviderLogos'
 
 function Toggle({ on, onClick, disabled }: { on: boolean; onClick: () => void; disabled?: boolean }) {
+  const tr = useTranslate()
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      title={on ? 'Enabled' : 'Disabled'}
+      title={on ? tr('Enabled') : tr('Disabled')}
       style={{
         width: 38, height: 22, borderRadius: 999, border: 'none', flexShrink: 0,
         background: on ? 'var(--green)' : '#3a4048', position: 'relative',
@@ -27,8 +29,9 @@ function Toggle({ on, onClick, disabled }: { on: boolean; onClick: () => void; d
 }
 
 function CostBadge({ cost }: { cost: string }) {
+  const tr = useTranslate()
   const isPaid = cost === 'paid'
-  const label = isPaid ? 'Paid' : 'Free'
+  const label = isPaid ? tr('Paid') : tr('Free')
   return (
     <span
       style={{
@@ -57,6 +60,7 @@ function ImageProviderCard({
   onChangeModel: (m: string) => void
   saving: boolean
 }) {
+  const tr = useTranslate()
   const dim = !p.enabled
   const Logo = PROVIDER_LOGOS[p.name]
   return (
@@ -69,7 +73,7 @@ function ImageProviderCard({
           <CostBadge cost={p.cost} />
           {p.is_default && (
             <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--accent)', border: '1px solid var(--accent-border)', borderRadius: 999, padding: '1px 7px' }}>
-              Default
+              {tr('Default')}
             </span>
           )}
         </div>
@@ -79,7 +83,7 @@ function ImageProviderCard({
 
       {p.models && p.models.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-          <span style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 500 }}>Model:</span>
+          <span style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 500 }}>{tr('Model:')}</span>
           <select
             value={p.selected_model || p.default_model}
             onChange={(e) => onChangeModel(e.target.value)}
@@ -98,18 +102,18 @@ function ImageProviderCard({
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 11, fontSize: 12 }}>
         <StatusDot ok={p.configured} />
-        <span style={{ color: p.configured ? 'var(--text-2)' : 'var(--warm)' }}>{p.detail}</span>
+        <span style={{ color: p.configured ? 'var(--text-2)' : 'var(--warm)' }}>{tr(p.detail)}</span>
       </div>
 
-      <div style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.55, marginTop: 9 }}>{p.how_used}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.55, marginTop: 9 }}>{tr(p.how_used)}</div>
       <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.5, marginTop: 6 }}>
-        <span style={{ color: 'var(--muted-2)' }}>Needs: </span>{p.requires}
+        <span style={{ color: 'var(--muted-2)' }}>{tr('Needs:')} </span>{tr(p.requires)}
       </div>
 
       <div style={{ marginTop: 13, display: 'flex', gap: 8 }}>
         {!p.is_default && (
-          <button className="btn btn-secondary" style={{ fontSize: 11.5, padding: '5px 12px' }} onClick={onSetDefault} disabled={saving || !p.enabled} title={!p.enabled ? 'Enable it first' : ''}>
-            Set as default
+          <button className="btn btn-secondary" style={{ fontSize: 11.5, padding: '5px 12px' }} onClick={onSetDefault} disabled={saving || !p.enabled} title={!p.enabled ? tr('Enable it first') : ''}>
+            {tr('Set as default')}
           </button>
         )}
       </div>
@@ -118,6 +122,7 @@ function ImageProviderCard({
 }
 
 function LlmRow({ p }: { p: LlmProviderInfo }) {
+  const tr = useTranslate()
   const Logo = PROVIDER_LOGOS[p.name]
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
@@ -126,14 +131,15 @@ function LlmRow({ p }: { p: LlmProviderInfo }) {
         {Logo ? <Logo size={17} /> : <span style={{ fontSize: 13, fontWeight: 700 }}>{p.label[0]}</span>}
       </span>
       <span style={{ fontSize: 11.5, color: p.available ? 'var(--text-3)' : 'var(--warm)' }}>
-        {p.available ? `${p.name} CLI found · ${p.models.join(', ')}` : `${p.name} CLI not on PATH`}
+        {p.available ? tr('{0} CLI found · {1}', p.name, p.models.join(', ')) : tr('{0} CLI not on PATH', p.name)}
       </span>
-      {p.supports_vision && <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto' }}>vision</span>}
+      {p.supports_vision && <span style={{ fontSize: 10, color: 'var(--muted)', marginLeft: 'auto', whiteSpace: 'nowrap' }}>{tr('vision')}</span>}
     </div>
   )
 }
 
 export default function ProvidersPage() {
+  const tr = useTranslate()
   const [data, setData] = useState<ProvidersInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -161,17 +167,16 @@ export default function ProvidersPage() {
     }
   }
 
-  if (error) return <div style={{ color: '#ff7b7b', fontSize: 13 }}>Failed to load providers: {error}</div>
-  if (!data) return <div style={{ color: 'var(--muted)', fontSize: 13 }}>Loading…</div>
+  if (error) return <div style={{ color: '#ff7b7b', fontSize: 13 }}>{tr('Failed to load providers:')} {error}</div>
+  if (!data) return <div style={{ color: 'var(--muted)', fontSize: 13 }}>{tr('Loading…')}</div>
 
   return (
     <div style={{ maxWidth: 760 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 4 }}>
         <div style={{ flex: 1 }}>
-          <h1 style={{ fontSize: 20, fontWeight: 650, margin: 0 }}>Providers & Settings</h1>
+          <h1 style={{ fontSize: 20, fontWeight: 650, margin: 0 }}>{tr('Providers & Settings')}</h1>
           <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '6px 0 0', lineHeight: 1.55 }}>
-            Choose how images and text are generated. Disable a provider to make sure it can never
-            spend money — the server refuses to generate with anything switched off here.
+            {tr('Choose how images and text are generated. Disable a provider to make sure it can never spend money — the server refuses to generate with anything switched off here.')}
           </p>
         </div>
         <button
@@ -179,17 +184,17 @@ export default function ProvidersPage() {
           style={{ fontSize: 11.5, padding: '6px 12px', display: 'inline-flex', alignItems: 'center', gap: 6 }}
           onClick={load}
           disabled={saving}
-          title="Re-check local CLI tools, API keys, and connection status"
+          title={tr('Re-check local CLI tools, API keys, and connection status')}
         >
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M14 8A6 6 0 1 1 8 2c1.7 0 3.2.7 4.2 1.8L14 2v4h-4" />
           </svg>
-          <span>Re-check</span>
+          <span>{tr('Re-check')}</span>
         </button>
       </div>
 
       <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.04em', textTransform: 'uppercase', margin: '26px 0 12px' }}>
-        Image generation
+        {tr('Image generation')}
       </h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {data.image.map((p) => (
@@ -205,11 +210,10 @@ export default function ProvidersPage() {
       </div>
 
       <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.04em', textTransform: 'uppercase', margin: '30px 0 6px' }}>
-        Text intelligence (LLM CLIs)
+        {tr('Text intelligence (LLM CLIs)')}
       </h2>
       <p style={{ fontSize: 11.5, color: 'var(--muted)', margin: '0 0 8px', lineHeight: 1.5 }}>
-        Used for prompt refinement and vision region-detection. These run through your local CLI
-        logins (Claude Code / Antigravity) — no API keys, no per-call billing.
+        {tr('Used for prompt refinement and vision region-detection. These run through your local CLI logins (Claude Code / Antigravity) — no API keys, no per-call billing.')}
       </p>
       <div className="card" style={{ padding: '4px 16px' }}>
         {data.text_llm.map((p) => <LlmRow key={p.name} p={p} />)}

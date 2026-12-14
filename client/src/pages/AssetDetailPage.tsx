@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, isQuotaError, referenceLabel, resolveAtlasParent, resolveDomainFolder, storageUrl, timeAgo, TYPE_DOT, TYPE_LABEL } from '../api'
@@ -24,6 +25,7 @@ function SheetGridPanel({ asset, imageUrl, onSaved }: {
   imageUrl: string
   onSaved: (a: Asset) => void
 }) {
+  const tr = useTranslate()
   const rows = asset.sheet_rows ?? 1
   const cols = asset.sheet_cols ?? 4
 
@@ -38,7 +40,7 @@ function SheetGridPanel({ asset, imageUrl, onSaved }: {
 
   return (
     <div>
-      <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>Sprite Sheet Grid</div>
+      <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>{tr('Sprite Sheet Grid')}</div>
       <div className="checkerboard" style={{ position: 'relative', width: '100%', borderRadius: 8, overflow: 'hidden', marginBottom: 12 }}>
         <img src={imageUrl} alt="" style={{ width: '100%', display: 'block' }} />
         <div
@@ -53,13 +55,13 @@ function SheetGridPanel({ asset, imageUrl, onSaved }: {
         </div>
       </div>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <div className="field-label" style={{ marginBottom: 0 }}>Rows</div>
+        <div className="field-label" style={{ marginBottom: 0 }}>{tr('Rows')}</div>
         <input type="number" min={1} max={32} style={numStyle} value={rows} onChange={(e) => save(Math.max(1, Number(e.target.value) || 1), cols)} />
-        <div className="field-label" style={{ marginBottom: 0 }}>Columns</div>
+        <div className="field-label" style={{ marginBottom: 0 }}>{tr('Columns')}</div>
         <input type="number" min={1} max={32} style={numStyle} value={cols} onChange={(e) => save(rows, Math.max(1, Number(e.target.value) || 1))} />
       </div>
       <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 10, lineHeight: 1.5 }}>
-        Unity will slice the sheet on this grid via the exported import settings.
+        {tr('Unity will slice the sheet on this grid via the exported import settings.')}
       </div>
     </div>
   )
@@ -69,6 +71,7 @@ function StandardSpritePreview({ imageUrl, onEnable9Slice }: {
   imageUrl: string
   onEnable9Slice: () => void
 }) {
+  const tr = useTranslate()
   const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null)
 
   useEffect(() => {
@@ -83,7 +86,7 @@ function StandardSpritePreview({ imageUrl, onEnable9Slice }: {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600 }}>
-          Sprite Preview {imgSize && <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>({imgSize.w}×{imgSize.h}px)</span>}
+          {tr('Sprite Preview')} {imgSize && <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>({imgSize.w}×{imgSize.h}px)</span>}
         </div>
         <div
           onClick={onEnable9Slice}
@@ -93,7 +96,7 @@ function StandardSpritePreview({ imageUrl, onEnable9Slice }: {
             borderRadius: 5, padding: '4px 8px', cursor: 'pointer',
           }}
         >
-          + Enable 9-Slice
+          {tr('+ Enable 9-Slice')}
         </div>
       </div>
 
@@ -110,13 +113,14 @@ function StandardSpritePreview({ imageUrl, onEnable9Slice }: {
       </div>
 
       <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.5 }}>
-        Standard sprite (no 9-slice borders). Unity will import this as a Single Sprite.
+        {tr('Standard sprite (no 9-slice borders). Unity will import this as a Single Sprite.')}
       </div>
     </div>
   )
 }
 
 export default function AssetDetailPage() {
+  const tr = useTranslate()
   const { assetId } = useParams()
   const navigate = useNavigate()
   const { status, project, generationStore, pushGenerationEvent, startGenerationRun, endGenerationRun, loadGenerationHistory } = useApp()
@@ -189,7 +193,7 @@ export default function AssetDetailPage() {
       const updated = await api.uploadAssetReference(asset.id, file)
       setAsset(updated)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Reference upload failed')
+      setError(e instanceof Error ? e.message : tr('Reference upload failed'))
     }
   }
 
@@ -200,7 +204,7 @@ export default function AssetDetailPage() {
       const updated = await api.removeAssetReference(asset.id, relPath)
       setAsset(updated)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to remove reference')
+      setError(e instanceof Error ? e.message : tr('Failed to remove reference'))
     }
   }
 
@@ -216,7 +220,7 @@ export default function AssetDetailPage() {
       const updated = await api.updateAsset(asset.id, { reference_images: updatedRefs })
       setAsset(updated)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to update reference image')
+      setError(e instanceof Error ? e.message : tr('Failed to update reference image'))
     }
   }
 
@@ -226,7 +230,7 @@ export default function AssetDetailPage() {
       abortRef.current = null
     }
     setBusy(false)
-    const cancelEv: ProgressEvent = { step: 'cancel', status: 'error', message: 'Generation stopped by user.' }
+    const cancelEv: ProgressEvent = { step: 'cancel', status: 'error', message: tr('Generation stopped by user.') }
     pushProgress(cancelEv)
     if (id) pushGenerationEvent(`asset-${id}`, cancelEv)
     if (id) endGenerationRun(`asset-${id}`)
@@ -242,7 +246,7 @@ export default function AssetDetailPage() {
       setSections(c.sections)
       setEstimatedTokens(c.estimated_tokens)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to update prompt override mode')
+      setError(e instanceof Error ? e.message : tr('Failed to update prompt override mode'))
     }
   }
 
@@ -267,7 +271,7 @@ export default function AssetDetailPage() {
       setSections(c.sections)
       setEstimatedTokens(c.estimated_tokens)
     } catch (e) {
-      if (seq === opsSeq.current) setError(e instanceof Error ? e.message : 'Failed to update prompt mode')
+      if (seq === opsSeq.current) setError(e instanceof Error ? e.message : tr('Failed to update prompt mode'))
     }
   }
 
@@ -376,7 +380,7 @@ export default function AssetDetailPage() {
   }, [asset?.id, provider, effectiveImageModel, overrideEntirePrompt, promptMode, referenceOps, paramsRev])
 
   if (!asset) {
-    return <div style={{ color: 'var(--muted)' }}>Asset not found.</div>
+    return <div style={{ color: 'var(--muted)' }}>{tr('Asset not found.')}</div>
   }
 
   const assetAtlas = atlases.find((a) => a.id === asset.atlas_id)
@@ -430,7 +434,7 @@ export default function AssetDetailPage() {
         .then((c) => { setSections(c.sections); setEstimatedTokens(c.estimated_tokens) }).catch(() => {})
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') return
-      setError(e instanceof Error ? e.message : 'Generation failed')
+      setError(e instanceof Error ? e.message : tr('Generation failed'))
     } finally {
       if (abortRef.current === controller) abortRef.current = null
       setBusy(false)
@@ -447,7 +451,7 @@ export default function AssetDetailPage() {
       const { prompt: suggestion } = await api.refinePrompt(asset.id, llm)
       if (suggestion) setPrompt(suggestion)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Refine failed')
+      setError(e instanceof Error ? e.message : tr('Refine failed'))
     } finally {
       setRefining(false)
     }
@@ -468,7 +472,7 @@ export default function AssetDetailPage() {
       setCopyState('copied')
       setTimeout(() => setCopyState('idle'), 1500)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Copy failed')
+      setError(e instanceof Error ? e.message : tr('Copy failed'))
       setCopyState('idle')
     }
   }
@@ -479,7 +483,7 @@ export default function AssetDetailPage() {
     try {
       setAsset(await api.uploadAssetVersion(asset.id, file))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed')
+      setError(e instanceof Error ? e.message : tr('Upload failed'))
     } finally {
       setUploading(false)
     }
@@ -493,7 +497,7 @@ export default function AssetDetailPage() {
       setAsset(updated)
       setResolution(updated.resolution ?? '')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upscale failed')
+      setError(e instanceof Error ? e.message : tr('Upscale failed'))
     } finally {
       setUpscaling(false)
     }
@@ -507,7 +511,7 @@ export default function AssetDetailPage() {
       setAsset(updated)
       setResolution(updated.resolution ?? '')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Downscale failed')
+      setError(e instanceof Error ? e.message : tr('Downscale failed'))
     } finally {
       setDownscaling(false)
     }
@@ -523,18 +527,18 @@ export default function AssetDetailPage() {
     try {
       await api.revealAssetVersion(asset.id, versionId)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to open folder')
+      setError(e instanceof Error ? e.message : tr('Failed to open folder'))
     }
   }
 
   const deleteVersion = async (versionId: number) => {
-    if (!window.confirm('Delete this version? This cannot be undone.')) return
+    if (!window.confirm(tr('Delete this version? This cannot be undone.'))) return
     setError('')
     try {
       const updated = await api.deleteAssetVersion(asset.id, versionId)
       setAsset(updated)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to delete version')
+      setError(e instanceof Error ? e.message : tr('Failed to delete version'))
     }
   }
 
@@ -556,7 +560,7 @@ export default function AssetDetailPage() {
       const { nine_slice } = await api.detectNineSlice(asset.id)
       setAsset((a) => (a ? { ...a, nine_slice } : a))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Auto-detect failed')
+      setError(e instanceof Error ? e.message : tr('Auto-detect failed'))
     }
   }
 
@@ -569,7 +573,7 @@ export default function AssetDetailPage() {
     try {
       setAsset(await api.trimAsset(asset.id))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Trim failed')
+      setError(e instanceof Error ? e.message : tr('Trim failed'))
     }
   }
 
@@ -589,18 +593,18 @@ export default function AssetDetailPage() {
       const updated = await api.updateAsset(asset.id, { name: trimmed })
       setAsset(updated)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to rename asset')
+      setError(e instanceof Error ? e.message : tr('Failed to rename asset'))
     }
   }
 
   const deleteAsset = async () => {
     if (!asset) return
-    if (!window.confirm(`Are you sure you want to delete asset "${asset.name}"?`)) return
+    if (!window.confirm(tr("Are you sure you want to delete asset \"{0}\"?", asset.name))) return
     try {
       await api.deleteAsset(asset.id)
       navigate('/assets')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Delete failed')
+      setError(e instanceof Error ? e.message : tr('Delete failed'))
     }
   }
 
@@ -609,7 +613,7 @@ export default function AssetDetailPage() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <div
           onClick={() => navigate('/assets')}
-          title="Back to assets overview"
+          title={tr('Back to assets overview')}
           style={{
             width: 30, height: 30, borderRadius: 7, border: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
@@ -637,7 +641,7 @@ export default function AssetDetailPage() {
           />
         ) : (
           <h1
-            title="Click to rename"
+            title={tr('Click to rename')}
             onClick={startRename}
             style={{ fontSize: 18, cursor: 'pointer' }}
           >
@@ -658,23 +662,23 @@ export default function AssetDetailPage() {
 
         {asset.type !== 'tile' && asset.type !== 'sprite_sheet' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)' }}>Slicing:</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)' }}>{tr('Slicing:')}</span>
             <div className="seg-row" style={{ display: 'inline-flex' }}>
               <div
                 className={`seg${asset.nine_slice !== null ? ' active' : ''}`}
                 onClick={enableNineSlice}
                 style={{ padding: '3px 9px', fontSize: 10.5 }}
-                title="Enable 9-slice resizable borders for UI scaling"
+                title={tr('Enable 9-slice resizable borders for UI scaling')}
               >
-                ✂ Sliced (9-Slice)
+                {tr('✂ Sliced (9-Slice)')}
               </div>
               <div
                 className={`seg${asset.nine_slice === null ? ' active' : ''}`}
                 onClick={disableNineSlice}
                 style={{ padding: '3px 9px', fontSize: 10.5 }}
-                title="Disable 9-slice borders and export as a single sprite"
+                title={tr('Disable 9-slice borders and export as a single sprite')}
               >
-                🖼 Non-Sliced (Single)
+                {tr('🖼 Non-Sliced (Single)')}
               </div>
             </div>
           </div>
@@ -684,9 +688,9 @@ export default function AssetDetailPage() {
           className="btn btn-danger"
           onClick={deleteAsset}
           style={{ padding: '4px 10px', fontSize: 11, marginLeft: asset.type === 'tile' || asset.type === 'sprite_sheet' ? 'auto' : 4 }}
-          title="Delete this asset"
+          title={tr('Delete this asset')}
         >
-          🗑 Delete Asset
+          {tr('🗑 Delete Asset')}
         </button>
       </div>
 
@@ -694,11 +698,11 @@ export default function AssetDetailPage() {
         {/* Composed Prompt */}
         <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 600 }}>Composed Prompt</div>
+            <div style={{ fontSize: 12.5, fontWeight: 600 }}>{tr('Composed Prompt')}</div>
             <div style={{ display: 'flex', border: '1px solid var(--border-2)', borderRadius: 6, overflow: 'hidden' }}>
               {([
-                ['generate', '✎ Generate', 'Free-text prompt — invent the asset from a description.'],
-                ['reference', '⧉ From reference', 'Reproduce the reference image faithfully, changing only the operations you tick below.'],
+                ['generate', tr('✎ Generate'), tr('Free-text prompt — invent the asset from a description.')],
+                ['reference', tr('⧉ From reference'), tr('Reproduce the reference image faithfully, changing only the operations you tick below.')],
               ] as const).map(([mode, label, tip]) => (
                 <div
                   key={mode}
@@ -722,7 +726,7 @@ export default function AssetDetailPage() {
                 border: `1px solid ${overrideEntirePrompt ? 'rgba(245, 166, 35, 0.4)' : 'var(--border)'}`,
                 borderRadius: 5, padding: '3px 8px', transition: 'all 0.15s ease',
               }}
-              title="When enabled, project art style, color palette, asset type rules, aspect ratio and resolution instructions are bypassed for generation."
+              title={tr('When enabled, project art style, color palette, asset type rules, aspect ratio and resolution instructions are bypassed for generation.')}
             >
               <input
                 type="checkbox"
@@ -730,7 +734,7 @@ export default function AssetDetailPage() {
                 onChange={(e) => toggleOverrideEntirePrompt(e.target.checked)}
                 style={{ cursor: 'pointer', accentColor: '#f5a623' }}
               />
-              <span>⚡ Override entire prompt</span>
+              <span>{tr('⚡ Override entire prompt')}</span>
             </label>
           </div>
           <div
@@ -753,14 +757,13 @@ export default function AssetDetailPage() {
               <>
                 <div style={{ color: 'var(--muted-2)' }}>{'// mode'}</div>
                 <div style={{ color: 'var(--accent)', marginBottom: 8 }}>
-                  Reference reproduction — art style &amp; palette intentionally omitted so the
-                  model copies rather than restyles.
+                  {tr('Reference reproduction — art style & palette intentionally omitted so the model copies rather than restyles.')}
                 </div>
                 <div style={{ color: 'var(--muted-2)' }}>{`// type rules — ${TYPE_LABEL[asset.type]}`}</div>
                 <div style={{ color: '#8b93a0', marginBottom: 8 }}>{sections?.rules}</div>
                 <div style={{ color: 'var(--muted-2)' }}>{'// aspect ratio'}</div>
                 <div style={{ color: aspectRatio ? '#8b93a0' : 'var(--muted-2)', marginBottom: 8 }}>
-                  {aspectRatio ? `${aspectRatio} (width:height)` : '(not set)'}
+                  {aspectRatio ? tr('{0} (width:height)', aspectRatio) : tr('(not set)')}
                 </div>
                 <div style={{ color: 'var(--muted-2)' }}>{'// reference instructions (from toggles)'}</div>
                 <div style={{ color: '#dfe2e6', whiteSpace: 'pre-wrap' }}>{sections?.user}</div>
@@ -768,16 +771,16 @@ export default function AssetDetailPage() {
             ) : (
               <>
                 <div style={{ color: 'var(--muted-2)' }}>{'// art style'}</div>
-                <div style={{ color: '#8b93a0', marginBottom: 8 }}>{sections?.style || '(no art style defined)'}</div>
+                <div style={{ color: '#8b93a0', marginBottom: 8 }}>{sections?.style || tr('(no art style defined)')}</div>
                 <div style={{ color: 'var(--muted-2)' }}>{`// type rules — ${TYPE_LABEL[asset.type]}`}</div>
                 <div style={{ color: '#8b93a0', marginBottom: 8 }}>{sections?.rules}</div>
                 <div style={{ color: 'var(--muted-2)' }}>{'// aspect ratio'}</div>
                 <div style={{ color: aspectRatio ? '#8b93a0' : 'var(--muted-2)', marginBottom: 8, fontStyle: aspectRatio ? 'normal' : 'italic' }}>
-                  {aspectRatio ? `${aspectRatio} (width:height)` : '(not set — model may default to the wrong shape)'}
+                  {aspectRatio ? tr('{0} (width:height)', aspectRatio) : tr('(not set — model may default to the wrong shape)')}
                 </div>
                 <div style={{ color: 'var(--muted-2)' }}>{'// target resolution'}</div>
                 <div style={{ color: resolution ? '#8b93a0' : 'var(--muted-2)', marginBottom: 8, fontStyle: resolution ? 'normal' : 'italic' }}>
-                  {resolution ? `${resolution}px, enforced after generation` : '(not set)'}
+                  {resolution ? tr('{0}px, enforced after generation', resolution) : tr('(not set)')}
                 </div>
                 <div style={{ color: 'var(--muted-2)' }}>{'// user prompt'}</div>
                 <div style={{ color: '#dfe2e6' }}>{prompt || '(empty)'}</div>
@@ -786,7 +789,7 @@ export default function AssetDetailPage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <div className="field-label" style={{ marginBottom: 0, whiteSpace: 'nowrap' }}>Aspect ratio</div>
+            <div className="field-label" style={{ marginBottom: 0, whiteSpace: 'nowrap' }}>{tr('Aspect ratio')}</div>
             <input
               className="input"
               value={aspectRatio}
@@ -795,7 +798,7 @@ export default function AssetDetailPage() {
               placeholder="1:1, 3.7:1, 16:9…"
               style={{ padding: '5px 9px', fontSize: 12, width: 110 }}
             />
-            <div className="field-label" style={{ marginBottom: 0, whiteSpace: 'nowrap' }}>Resolution</div>
+            <div className="field-label" style={{ marginBottom: 0, whiteSpace: 'nowrap' }}>{tr('Resolution')}</div>
             <input
               className="input"
               value={resolution}
@@ -806,24 +809,24 @@ export default function AssetDetailPage() {
             />
           </div>
           <div style={{ fontSize: 10.5, color: 'var(--muted-2)', marginTop: -8 }}>
-            Aspect ratio specifies shape; resolution is calculated per asset by the LLM (or custom set) and enforced after generation. Click Upscale (2x) or Downscale (0.5x) to resize cleanly from the raw source image.
+            {tr('Aspect ratio specifies shape; resolution is calculated per asset by the LLM (or custom set) and enforced after generation. Click Upscale (2x) or Downscale (0.5x) to resize cleanly from the raw source image.')}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div className="field-label" style={{ marginBottom: 0 }}>
-              {promptMode === 'reference' ? 'What to change' : 'Your prompt'}
+              {promptMode === 'reference' ? tr('What to change') : tr('Your prompt')}
             </div>
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               {promptMode === 'generate' && (
                 <div
                   onClick={() => setShowLlm((s) => !s)}
-                  title="Choose which LLM CLI refines the prompt"
+                  title={tr('Choose which LLM CLI refines the prompt')}
                   style={{
                     fontSize: 10.5, fontWeight: 600, color: 'var(--muted)', cursor: 'pointer',
                     border: '1px solid var(--border-2)', borderRadius: 5, padding: '4px 8px',
                   }}
                 >
-                  {showLlm ? 'Hide LLM' : `LLM: ${llm.provider ?? 'claude'}`}
+                  {showLlm ? tr('Hide LLM') : tr('LLM: {0}', llm.provider ?? 'claude')}
                 </div>
               )}
               {promptMode === 'generate' && (
@@ -836,19 +839,19 @@ export default function AssetDetailPage() {
                     opacity: refining ? 0.6 : 1,
                   }}
                 >
-                  {refining ? 'Refining…' : '✨ Refine'}
+                  {refining ? tr('Refining…') : tr('✨ Refine')}
                 </div>
               )}
               <div
                 onClick={copyState === 'copying' ? undefined : copyPrompt}
-                title="Copy the full prompt (style + rules + magenta chroma-key instruction) to paste into your own LLM"
+                title={tr('Copy the full prompt (style + rules + magenta chroma-key instruction) to paste into your own LLM')}
                 style={{
                   fontSize: 10.5, fontWeight: 600, color: copyState === 'copied' ? 'var(--green)' : 'var(--muted)',
                   border: '1px solid var(--border-2)', borderRadius: 5, padding: '4px 8px', cursor: 'pointer',
                   opacity: copyState === 'copying' ? 0.6 : 1,
                 }}
               >
-                {copyState === 'copied' ? '✓ Copied' : copyState === 'copying' ? 'Copying…' : '⧉ Copy Prompt'}
+                {copyState === 'copied' ? tr('✓ Copied') : copyState === 'copying' ? tr('Copying…') : tr('⧉ Copy Prompt')}
               </div>
             </div>
           </div>
@@ -917,8 +920,8 @@ export default function AssetDetailPage() {
               </div>
               <div style={{ fontSize: 10.5, color: 'var(--muted-2)' }}>
                 {asset.reference_images?.length
-                  ? 'The prompt above is composed from these toggles and cannot be typed into — it reproduces the reference image, changing only what you tick.'
-                  : '⚠ No reference image attached. Add one below, otherwise there is nothing to reproduce.'}
+                  ? tr('The prompt above is composed from these toggles and cannot be typed into — it reproduces the reference image, changing only what you tick.')
+                  : tr('⚠ No reference image attached. Add one below, otherwise there is nothing to reproduce.')}
               </div>
             </>
           ) : (
@@ -934,7 +937,7 @@ export default function AssetDetailPage() {
           {/* Reference Images section */}
           <div style={{ marginTop: 4 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <div className="field-label" style={{ marginBottom: 0 }}>Reference Images ({asset.reference_images?.length || 0})</div>
+              <div className="field-label" style={{ marginBottom: 0 }}>{tr('Reference Images (')}{asset.reference_images?.length || 0})</div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 {asset.versions.length > 0 && (
                   <select
@@ -946,15 +949,15 @@ export default function AssetDetailPage() {
                       fontSize: 11, padding: '3px 6px', background: 'var(--input)', color: 'var(--text)',
                       border: '1px solid var(--border-2)', borderRadius: 5, cursor: 'pointer', outline: 'none',
                     }}
-                    title="Add a previous version as a generation reference"
+                    title={tr('Add a previous version as a generation reference')}
                   >
-                    <option value="">+ Version Ref…</option>
+                    <option value="">{tr('+ Version Ref…')}</option>
                     {asset.versions.map((v, idx) => {
                       const imgPath = v.processed_path || v.raw_path
                       const isRef = asset.reference_images?.includes(imgPath)
                       return (
                         <option key={v.id} value={imgPath}>
-                          {isRef ? '✓ ' : ''}Version {idx + 1} ({v.provider})
+                          {isRef ? '✓ ' : ''}{tr('Version')} {idx + 1} ({v.provider})
                         </option>
                       )
                     })}
@@ -965,7 +968,7 @@ export default function AssetDetailPage() {
                   style={{ fontSize: 11, padding: '3px 9px' }}
                   onClick={() => refFileRef.current?.click()}
                 >
-                  + Upload Reference
+                  {tr('+ Upload Reference')}
                 </button>
               </div>
               <input
@@ -988,7 +991,7 @@ export default function AssetDetailPage() {
                     <div key={rel} style={{ position: 'relative', width: 56, height: 56 }}>
                       <img
                         src={storageUrl(rel)}
-                        alt="ref"
+                        alt={tr('ref')}
                         style={{ width: '100%', height: '100%', borderRadius: 6, objectFit: 'cover', display: 'block', border: '1px solid var(--border-2)' }}
                       />
                       {versionIdx !== -1 && (
@@ -998,14 +1001,14 @@ export default function AssetDetailPage() {
                             color: '#fff', fontSize: 9, fontWeight: 700, borderRadius: 3, padding: '1px 4px',
                             pointerEvents: 'none',
                           }}
-                          title={`Version ${versionIdx + 1}`}
+                          title={tr('Version {0}', versionIdx + 1)}
                         >
                           v{versionIdx + 1}
                         </div>
                       )}
                       <div
                         onClick={(e) => { e.stopPropagation(); handleRemoveRef(rel) }}
-                        title="Remove reference"
+                        title={tr('Remove reference')}
                         style={{
                           position: 'absolute', top: -5, right: -5, width: 18, height: 18, borderRadius: '50%',
                           background: '#e5484d', color: '#fff', display: 'flex',
@@ -1021,27 +1024,25 @@ export default function AssetDetailPage() {
               </div>
             ) : (
               <div style={{ fontSize: 11, color: 'var(--muted-2)', fontStyle: 'italic' }}>
-                No reference images attached. Click + Upload Reference or pick a previous version to attach as a reference.
+                {tr('No reference images attached. Click + Upload Reference or pick a previous version to attach as a reference.')}
               </div>
             )}
           </div>
 
-          <div className="field-label" style={{ marginBottom: 0, marginTop: 4 }}>Image Provider & Model</div>
+          <div className="field-label" style={{ marginBottom: 0, marginTop: 4 }}>{tr('Image Provider & Model')}</div>
           {offPinExtraction && (
             <div style={{
               fontSize: 11, lineHeight: 1.55, padding: '7px 9px', borderRadius: 6,
               color: '#e0c15c', border: '1px solid #5d5423', background: 'rgba(224,193,92,0.10)',
             }}>
-              ⚠ '{effectiveImageModel}' hasn't been tested for "keep only" extraction —
-              every wording tried on gpt_image_2 left leftover background behind, at every
-              quality setting.{' '}
+              ⚠ '{effectiveImageModel}{tr("' hasn't been tested for \"keep only\" extraction — every wording tried on gpt_image_2 left leftover background behind, at every quality setting.")}{' '}
               <span
                 onClick={() => { setImageModel(extractionModel!); api.saveProviderSettings({ provider_models: { [provider]: extractionModel! } }).catch(() => {}) }}
                 style={{ textDecoration: 'underline', cursor: 'pointer', fontWeight: 600 }}
-                title={`Switch to ${extractionModel}`}
+                title={tr('Switch to {0}', extractionModel)}
               >
-                Switch to '{extractionModel}'
-              </span>, the only model measured to remove it cleanly.
+                {tr("Switch to '")}{extractionModel}'
+              </span>{tr(', the only model measured to remove it cleanly.')}
             </div>
           )}
           <ImageProviderChooser
@@ -1055,7 +1056,7 @@ export default function AssetDetailPage() {
           />
           <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.5 }}>
             {PROVIDER_NOTE[provider]?.(effectiveImageModel) ?? ''}
-            {status && !status.enabled[provider as keyof typeof status.enabled] && ' — ⚠ disabled in Providers & Settings.'}
+            {status && !status.enabled[provider as keyof typeof status.enabled] && tr(' — ⚠ disabled in Providers & Settings.')}
             {provider === 'antigravity' && status && status.enabled.antigravity && !status.antigravity.ok && ` — ⚠ ${status.antigravity.detail}`}
             {provider === 'higgsfield' && status && status.enabled.higgsfield && !status.higgsfield.ok && ` — ⚠ ${status.higgsfield.detail}`}
           </div>
@@ -1063,31 +1064,31 @@ export default function AssetDetailPage() {
             <>
               {(costEstimate.loading || costEstimate.credits != null) && (
                 <div
-                  title="Real credit cost from Higgsfield's own pricing (`generate cost`) for a generation run through this app — no job created, updates as the model or prompt changes."
+                  title={tr("Real credit cost from Higgsfield's own pricing (`generate cost`) for a generation run through this app — no job created, updates as the model or prompt changes.")}
                   style={{ fontSize: 10.5, color: 'var(--muted)', marginTop: -6 }}
                 >
                   {costEstimate.loading
-                    ? '🪙 Estimating cost…'
-                    : `🪙 ~${costEstimate.credits} credit${costEstimate.credits === 1 ? '' : 's'} to generate here`}
+                    ? tr('🪙 Estimating cost…')
+                    : tr('🪙 ~{0} credit{1} to generate here', costEstimate.credits, costEstimate.credits === 1 ? '' : 's')}
                 </div>
               )}
               {isWebUnlimited && (
                 <div
-                  title="Higgsfield's own docs: Unlimited only applies on higgsfield.ai's website with its toggle on — not the CLI/API this app uses. Generating here still spends the credits shown above; to actually use the free allowance, generate this model on higgsfield.ai directly."
+                  title={tr("Higgsfield's own docs: Unlimited only applies on higgsfield.ai's website with its toggle on — not the CLI/API this app uses. Generating here still spends the credits shown above; to actually use the free allowance, generate this model on higgsfield.ai directly.")}
                   style={{ fontSize: 10.5, color: 'var(--muted)', marginTop: -6 }}
                 >
-                  🌐 This model is unlimited on higgsfield.ai's website — but not through this app
+                  {tr("🌐 This model is unlimited on higgsfield.ai's website — but not through this app")}
                 </div>
               )}
             </>
           ) : (
             estimatedTokens && estimatedTokens.input > 0 && (
               <div
-                title="Estimated input tokens for the composed prompt + reference images. Output tokens aren't known until the model responds, so this is a floor, not the final total."
+                title={tr("Estimated input tokens for the composed prompt + reference images. Output tokens aren't known until the model responds, so this is a floor, not the final total.")}
                 style={{ fontSize: 10.5, color: 'var(--muted)', marginTop: -6 }}
               >
-                🪙 ~{fmtTokens(estimatedTokens.input)} tokens to send
-                {asset.reference_images?.length ? ` (incl. ${asset.reference_images.length} reference image${asset.reference_images.length === 1 ? '' : 's'})` : ''}
+                🪙 ~{fmtTokens(estimatedTokens.input)} {tr('tokens to send')}
+                {asset.reference_images?.length ? tr(' (incl. {0} reference image{1})', asset.reference_images.length, asset.reference_images.length === 1 ? '' : 's') : ''}
               </div>
             )
           )}
@@ -1108,7 +1109,7 @@ export default function AssetDetailPage() {
               onClick={stopGeneration}
               style={{ fontSize: 13, fontWeight: 700, padding: 11, marginTop: 4, background: '#e5484d', color: '#fff', border: 'none' }}
             >
-              ⏹ Stop Generation
+              {tr('⏹ Stop Generation')}
             </button>
           ) : (
             <button
@@ -1116,7 +1117,7 @@ export default function AssetDetailPage() {
               onClick={generate}
               style={{ fontSize: 13, fontWeight: 700, padding: 11, marginTop: 4 }}
             >
-              ⚡ Generate
+              {tr('⚡ Generate')}
             </button>
           )}
           <RunProgress
@@ -1127,7 +1128,7 @@ export default function AssetDetailPage() {
           />
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 2 }}>
             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-            <span style={{ fontSize: 10.5, color: 'var(--muted-2)' }}>or</span>
+            <span style={{ fontSize: 10.5, color: 'var(--muted-2)' }}>{tr('or')}</span>
             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
           </div>
           <button
@@ -1136,7 +1137,7 @@ export default function AssetDetailPage() {
             onClick={() => uploadRef.current?.click()}
             style={{ fontSize: 12, padding: 9 }}
           >
-            {uploading ? 'Processing upload…' : '⬆ Upload Image (from Copy Prompt)'}
+            {uploading ? tr('Processing upload…') : tr('⬆ Upload Image (from Copy Prompt)')}
           </button>
           <input
             ref={uploadRef}
@@ -1150,18 +1151,18 @@ export default function AssetDetailPage() {
             }}
           />
           <div style={{ fontSize: 10.5, color: 'var(--muted-2)', lineHeight: 1.5 }}>
-            Paste the copied prompt into any LLM/chat UI yourself, then upload the image it returns — it's keyed/trimmed through the same pipeline as an in-tool generation.
+            {tr("Paste the copied prompt into any LLM/chat UI yourself, then upload the image it returns — it's keyed/trimmed through the same pipeline as an in-tool generation.")}
           </div>
         </div>
 
         {/* Versions */}
         <div className="card" style={{ padding: 20 }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>
-            Versions · {asset.versions.length}
+            {tr('Versions ·')} {asset.versions.length}
           </div>
           {asset.versions.length === 0 && (
             <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-              No versions yet — write a prompt and hit Generate.
+              {tr('No versions yet — write a prompt and hit Generate.')}
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1192,7 +1193,7 @@ export default function AssetDetailPage() {
                       <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 3, textTransform: 'capitalize' }}>
                         {v.provider}{v.model ? ` · ${v.model}` : ''}
                       </div>
-                      <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>{timeAgo(v.created_at)}</div>
+                      <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>{timeAgo(v.created_at, tr)}</div>
                     </div>
                     <button
                       type="button"
@@ -1214,9 +1215,9 @@ export default function AssetDetailPage() {
                         gap: 4,
                         flexShrink: 0,
                       }}
-                      title={isRef ? 'Remove from generation references' : 'Use this previous version as a reference for generation'}
+                      title={isRef ? tr('Remove from generation references') : tr('Use this previous version as a reference for generation')}
                     >
-                      {isRef ? '✓ Used as Ref' : '+ Use as Ref'}
+                      {isRef ? tr('✓ Used as Ref') : tr('+ Use as Ref')}
                     </button>
                     <button
                       type="button"
@@ -1226,7 +1227,7 @@ export default function AssetDetailPage() {
                         cursor: 'pointer', border: '1px solid var(--border-2)', background: 'var(--input)',
                         color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', flexShrink: 0,
                       }}
-                      title="Show this version's file in the folder"
+                      title={tr("Show this version's file in the folder")}
                     >
                       📂
                     </button>
@@ -1239,13 +1240,13 @@ export default function AssetDetailPage() {
                           cursor: 'pointer', border: '1px solid var(--border-2)', background: 'var(--input)',
                           color: '#ff7b7b', display: 'inline-flex', alignItems: 'center', flexShrink: 0,
                         }}
-                        title="Delete this version"
+                        title={tr('Delete this version')}
                       >
                         🗑
                       </button>
                     )}
                     <div
-                      title={sel ? 'Active version' : 'Click to select as active version'}
+                      title={sel ? tr('Active version') : tr('Click to select as active version')}
                       style={{
                         width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
                         border: `2px solid ${sel ? 'var(--accent)' : 'var(--border-3)'}`,
@@ -1256,7 +1257,7 @@ export default function AssetDetailPage() {
                   {/* Prompt & References used info */}
                   <div style={{ fontSize: 10.5, color: 'var(--muted)', background: 'var(--input)', padding: '6px 8px', borderRadius: 6, lineHeight: 1.4 }}>
                     <div style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontStyle: 'italic', marginBottom: v.reference_paths && v.reference_paths.length > 0 ? 4 : 0 }}>
-                      {v.composed_prompt ? `"${v.composed_prompt}"` : 'No prompt stored'}
+                      {v.composed_prompt ? `"${v.composed_prompt}"` : tr('No prompt stored')}
                     </div>
                     {v.reference_paths && v.reference_paths.length > 0 && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
@@ -1286,9 +1287,9 @@ export default function AssetDetailPage() {
         <div className="card" style={{ padding: 20 }}>
           {!previewImg && (
             <>
-              <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>Processing</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>{tr('Processing')}</div>
               <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                Generate a version first — trimming, 9-slice and tiling tools appear here.
+                {tr('Generate a version first — trimming, 9-slice and tiling tools appear here.')}
               </div>
             </>
           )}
@@ -1319,49 +1320,49 @@ export default function AssetDetailPage() {
                   className="btn btn-secondary"
                   style={{ padding: '7px 12px', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                   onClick={trim}
-                  title="Auto-crop transparent padding around sprite bounds"
+                  title={tr('Auto-crop transparent padding around sprite bounds')}
                 >
                   <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                     <path d="M4 1v11a1 1 0 0 0 1 1h10" /><path d="M12 15V4a1 1 0 0 0-1-1H1" />
                   </svg>
-                  <span>Trim to content</span>
+                  <span>{tr('Trim to content')}</span>
                 </button>
                 <button
                   className="btn btn-secondary"
                   style={{ padding: '7px 12px', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                   disabled={downscaling}
                   onClick={downscale}
-                  title="Re-derive image downscaled by 0.5x from raw source"
+                  title={tr('Re-derive image downscaled by 0.5x from raw source')}
                 >
                   <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                     <path d="M8 3v10M4 9l4 4 4-4" />
                   </svg>
-                  <span>{downscaling ? 'Downscaling…' : 'Downscale (0.5x)'}</span>
+                  <span>{downscaling ? tr('Downscaling…') : tr('Downscale (0.5x)')}</span>
                 </button>
                 <button
                   className="btn btn-secondary"
                   style={{ padding: '7px 12px', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                   disabled={upscaling}
                   onClick={upscale}
-                  title="Re-derive image upscaled by 2x from raw source"
+                  title={tr('Re-derive image upscaled by 2x from raw source')}
                 >
                   <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                     <path d="M8 13V3M4 7l4-4 4 4" />
                   </svg>
-                  <span>{upscaling ? 'Upscaling…' : 'Upscale (2x)'}</span>
+                  <span>{upscaling ? tr('Upscaling…') : tr('Upscale (2x)')}</span>
                 </button>
                 <button
                   className="btn btn-secondary"
                   style={{ padding: '7px 12px', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                   onClick={() => setEditing(true)}
-                  title="Open the image editor — erase, clone, select, move, flip"
+                  title={tr('Open the image editor — erase, clone, select, move, flip')}
                 >
                   <span>✏️</span>
-                  <span>Edit</span>
+                  <span>{tr('Edit')}</span>
                 </button>
               </div>
               <div style={{ fontSize: 10.5, color: 'var(--muted-2)', lineHeight: 1.5 }}>
-                Upscale (2x) and Downscale (0.5x) re-derive this image from its pristine raw generation — not a blurry resize of the current copy.
+                {tr('Upscale (2x) and Downscale (0.5x) re-derive this image from its pristine raw generation — not a blurry resize of the current copy.')}
               </div>
             </div>
           )}

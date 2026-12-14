@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useMemo, useState } from 'react'
 import { storageUrl, TYPE_DOT, TYPE_LABEL } from '../../api'
 import type { ReuseCandidate } from '../../api'
@@ -22,6 +23,7 @@ export function ReuseApprovalModal({
   onCancel: () => void
   onConfirm: (approvals: Record<string, number>) => void
 }) {
+  const tr = useTranslate()
   const [choice, setChoice] = useState<Record<number, number | null>>(() =>
     Object.fromEntries(candidates.map((c) => [c.region_id, c.match === 'exact' ? c.asset_id : null])),
   )
@@ -74,25 +76,23 @@ export function ReuseApprovalModal({
       >
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
           <div style={{ fontSize: 14.5, fontWeight: 650 }}>
-            {candidates.length} element{candidates.length === 1 ? '' : 's'} already look{candidates.length === 1 ? 's' : ''} familiar
+            {tr('{0} element{1} already look{2} familiar', candidates.length, candidates.length === 1 ? '' : 's', candidates.length === 1 ? 's' : '')}
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6, marginTop: 4 }}>
-            These regions match something already in this domain by name. Nothing is assigned
-            until you say so — anything you leave on <b>Build new</b> is cut out of the
-            screenshot as usual.
+            {tr('These regions match something already in this domain by name. Nothing is assigned until you say so — anything you leave on')} <b>{tr('Build new')}</b> {tr('is cut out of the screenshot as usual.')}
           </div>
           <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
             <button
               className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 11 }}
               onClick={() => setAll((c) => c.asset_id)}
             >
-              Use all existing
+              {tr('Use all existing')}
             </button>
             <button
               className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 11 }}
               onClick={() => setAll(() => null)}
             >
-              Build all new
+              {tr('Build all new')}
             </button>
           </div>
         </div>
@@ -130,10 +130,10 @@ export function ReuseApprovalModal({
                     <div
                       style={{ fontSize: 10, marginTop: 3, color: c.match === 'fuzzy' ? 'var(--warm)' : 'var(--muted-2)' }}
                       title={c.match === 'fuzzy'
-                        ? 'Matched only because one name contains the other — check this one'
-                        : 'Same name and type'}
+                        ? tr('Matched only because one name contains the other — check this one')
+                        : tr('Same name and type')}
                     >
-                      {c.match === 'fuzzy' ? '≈ loose name match' : '= exact name match'}
+                      {c.match === 'fuzzy' ? tr('≈ loose name match') : tr('= exact name match')}
                     </div>
                   </div>
                 </div>
@@ -144,14 +144,14 @@ export function ReuseApprovalModal({
                     style={{ padding: '3px 10px', fontSize: 10.5 }}
                     onClick={() => setChoice((s) => ({ ...s, [c.region_id]: c.asset_id }))}
                   >
-                    Use existing
+                    {tr('Use existing')}
                   </button>
                   <button
                     className={`pill ${picked == null ? 'active' : ''}`}
                     style={{ padding: '3px 10px', fontSize: 10.5 }}
                     onClick={() => setChoice((s) => ({ ...s, [c.region_id]: null }))}
                   >
-                    Build new
+                    {tr('Build new')}
                   </button>
                   {picked != null && c.options.length > 1 && (
                     <select
@@ -159,7 +159,7 @@ export function ReuseApprovalModal({
                       style={{ flex: 1, padding: '3px 7px', fontSize: 11, height: 26, background: '#14171b' }}
                       value={picked}
                       onChange={(e) => setChoice((s) => ({ ...s, [c.region_id]: Number(e.target.value) }))}
-                      title="Use a different asset for this region"
+                      title={tr('Use a different asset for this region')}
                     >
                       {c.options.map((o) => (
                         <option key={o.id} value={o.id}>{o.name}</option>
@@ -177,10 +177,10 @@ export function ReuseApprovalModal({
           display: 'flex', alignItems: 'center', gap: 10,
         }}>
           <div style={{ flex: 1, fontSize: 11.5, color: 'var(--muted)' }}>
-            {reusing} reused · {building} built fresh
+            {reusing} {tr('reused ·')} {building} {tr('built fresh')}
           </div>
           <button className="btn btn-secondary" style={{ padding: '7px 14px' }} onClick={onCancel} disabled={busy}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             className="btn btn-accent"
@@ -188,7 +188,7 @@ export function ReuseApprovalModal({
             onClick={() => onConfirm(approvals)}
             disabled={busy}
           >
-            Build
+            {tr('Build')}
           </button>
         </div>
       </div>
