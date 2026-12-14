@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { api, storageUrl, timeAgo } from '../../api'
 import ImageProviderChooser from '../../components/ImageProviderChooser'
@@ -9,6 +10,7 @@ function GenerateScreenModal({ projectId, onClose, onCreated }: {
   onClose: () => void
   onCreated: (m: Mockup) => void
 }) {
+  const tr = useTranslate()
   const [prompt, setPrompt] = useState('')
   const [provider, setProvider] = useState('higgsfield')
   const [imageModel, setImageModel] = useState('')
@@ -32,7 +34,7 @@ function GenerateScreenModal({ projectId, onClose, onCreated }: {
         visual_model: visualModel || undefined,
       }))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Generation failed')
+      setError(e instanceof Error ? e.message : tr('Generation failed'))
       setBusy(false)
     }
   }
@@ -40,9 +42,9 @@ function GenerateScreenModal({ projectId, onClose, onCreated }: {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>Generate a screen</div>
+        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>{tr('Generate a screen')}</div>
         <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.5, marginBottom: 14 }}>
-          Describe the whole screen — your project's art style is applied automatically.
+          {tr("Describe the whole screen — your project's art style is applied automatically.")}
         </div>
         <textarea
           className="textarea"
@@ -65,9 +67,9 @@ function GenerateScreenModal({ projectId, onClose, onCreated }: {
         </div>
         {error && <div style={{ color: '#ff7b7b', fontSize: 12, marginBottom: 10 }}>{error}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+          <button className="btn btn-secondary" onClick={onClose}>{tr('Cancel')}</button>
           <button className="btn btn-accent" disabled={busy || !prompt.trim()} onClick={generate}>
-            {busy ? 'Generating…' : 'Generate'}
+            {busy ? tr('Generating…') : tr('Generate')}
           </button>
         </div>
       </div>
@@ -76,6 +78,7 @@ function GenerateScreenModal({ projectId, onClose, onCreated }: {
 }
 
 export function StepSource({ project, mockups, mockup, setMockupId, reload, next, setError }: StepProps) {
+  const tr = useTranslate()
   const fileRef = useRef<HTMLInputElement>(null)
   const [showGen, setShowGen] = useState(false)
 
@@ -93,7 +96,7 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
             <path d="M8 10.5V1.8M8 1.8L5 4.8M8 1.8l3 3" />
             <path d="M1.8 9.5v3.7a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.5" />
           </svg>
-          Upload a screenshot
+          {tr('Upload a screenshot')}
         </button>
         <button
           className="btn btn-accent"
@@ -103,7 +106,7 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
             <path d="M8 1a1 1 0 0 1 1 1v4.2a1 1 0 0 0 .8.98L14 8a1 1 0 0 1 0 2l-4.2.82a1 1 0 0 0-.8.98V15a1 1 0 0 1-2 0v-4.2a1 1 0 0 0-.8-.98L2 9a1 1 0 0 1 0-2l4.2-.82a1 1 0 0 0 .8-.98V2a1 1 0 0 1 1-1z" />
           </svg>
-          Generate one
+          {tr('Generate one')}
         </button>
         <input
           ref={fileRef}
@@ -119,7 +122,7 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
               await reload()
               pick(m.id)
             } catch (err) {
-              setError(err instanceof Error ? err.message : 'Upload failed')
+              setError(err instanceof Error ? err.message : tr('Upload failed'))
             }
           }}
         />
@@ -127,7 +130,7 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
 
       {mockups.length === 0 ? (
         <div className="card" style={{ padding: 48, textAlign: 'center', color: 'var(--muted)' }}>
-          No screens yet. Upload a screenshot of the UI you want to rebuild, or generate one.
+          {tr('No screens yet. Upload a screenshot of the UI you want to rebuild, or generate one.')}
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 16 }}>
@@ -156,14 +159,14 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
                     <span
                       style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                     >
-                      {m.name || `Screen ${mockups.length - i}`}
+                      {m.name || tr('Screen {0}', mockups.length - i)}
                     </span>
                     <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
                       <button
-                        title="Rename this screen"
+                        title={tr('Rename this screen')}
                         onClick={async (e) => {
                           e.stopPropagation()
-                          const n = window.prompt('Screen name', m.name || `Screen ${mockups.length - i}`)
+                          const n = window.prompt(tr('Screen name'), m.name || `Screen ${mockups.length - i}`)
                           if (n == null) return
                           await api.updateMockup(m.id, { name: n.trim() })
                           await reload()
@@ -176,10 +179,10 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
                         ✎
                       </button>
                       <button
-                        title="Delete this screen and its elements"
+                        title={tr('Delete this screen and its elements')}
                         onClick={async (e) => {
                           e.stopPropagation()
-                          if (!window.confirm('Delete this screen and all its elements?')) return
+                          if (!window.confirm(tr('Delete this screen and all its elements?'))) return
                           await api.deleteMockup(m.id)
                           await reload()
                         }}
@@ -196,9 +199,9 @@ export function StepSource({ project, mockups, mockup, setMockupId, reload, next
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 3 }}>
                     {m.regions.length === 0
-                      ? 'Not broken down yet'
-                      : `${m.regions.length} element${m.regions.length === 1 ? '' : 's'}${built ? ` · ${built} built` : ''}`}
-                    {' · '}{timeAgo(m.created_at)}
+                      ? tr('Not broken down yet')
+                      : tr('{0} element{1}{2}', m.regions.length, m.regions.length === 1 ? '' : 's', built ? tr(' · {0} built', built) : '')}
+                    {' · '}{timeAgo(m.created_at, tr)}
                   </div>
                 </div>
               </div>

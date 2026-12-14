@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 
 export interface NineSlice { l: number; t: number; r: number; b: number }
@@ -12,6 +13,7 @@ export default function NineSliceEditor({ imageUrl, value, onChange, onAutoDetec
   onAutoDetect?: () => void
   onDisable?: () => void
 }) {
+  const tr = useTranslate()
   const frameRef = useRef<HTMLDivElement>(null)
   const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null)
   const [drag, setDrag] = useState<'l' | 't' | 'r' | 'b' | null>(null)
@@ -88,7 +90,7 @@ export default function NineSliceEditor({ imageUrl, value, onChange, onAutoDetec
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600 }}>
-          9-Slice Borders {imgSize && <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>({imgSize.w}×{imgSize.h}px)</span>}
+          {tr('9-Slice Borders')} {imgSize && <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>({imgSize.w}×{imgSize.h}px)</span>}
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           {onAutoDetect && (
@@ -100,19 +102,19 @@ export default function NineSliceEditor({ imageUrl, value, onChange, onAutoDetec
                 borderRadius: 5, padding: '4px 8px', cursor: 'pointer',
               }}
             >
-              Auto-detect
+              {tr('Auto-detect')}
             </div>
           )}
           {onDisable && (
             <div
               onClick={onDisable}
-              title="Remove 9-slice borders and export as standard sprite"
+              title={tr('Remove 9-slice borders and export as standard sprite')}
               style={{
                 fontSize: 10.5, fontWeight: 600, color: 'var(--muted)',
                 border: '1px solid var(--border-2)', borderRadius: 5, padding: '4px 8px', cursor: 'pointer',
               }}
             >
-              Disable 9-Slice
+              {tr('Disable 9-Slice')}
             </div>
           )}
         </div>
@@ -166,7 +168,7 @@ export default function NineSliceEditor({ imageUrl, value, onChange, onAutoDetec
       </div>
 
       <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 10 }}>
-        Live stretch preview · corners fixed, edges &amp; center stretch
+        {tr('Live stretch preview · corners fixed, edges & center stretch')}
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, flexWrap: 'wrap' }}>
         <div style={borderImageStyle(64, 32)} />

@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, storageUrl, TYPE_DOT, TYPE_LABEL } from '../../api'
 import type { Asset, StepStatus } from '../../api'
@@ -18,6 +19,7 @@ const selectedImage = (a: Asset | undefined) => {
 export function StepPolish({
   project, mockup, busy, progress, stop, runStream, runs, previewPath, reload, refreshPreview, next,
 }: StepProps) {
+  const tr = useTranslate()
   const [provider, setProvider] = useState('higgsfield')
   const [model, setModel] = useState('')
   const [visualModel, setVisualModel] = useState('')
@@ -111,7 +113,7 @@ export function StepPolish({
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 20, alignItems: 'start' }}>
       <div>
         <div className="field-label">
-          Pick one element to touch up, or polish everything at once
+          {tr('Pick one element to touch up, or polish everything at once')}
         </div>
         <div
           className="checkerboard"
@@ -129,7 +131,7 @@ export function StepPolish({
             />
           ) : (
             <div style={{ position: 'relative', color: 'var(--muted-2)', fontSize: 12.5, textAlign: 'center', padding: 20 }}>
-              Nothing built yet.<br />Go back to Build first.
+              {tr('Nothing built yet.')}<br />{tr('Go back to Build first.')}
             </div>
           )}
         </div>
@@ -138,24 +140,22 @@ export function StepPolish({
       <div>
         <div className="card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-            {polishable.length} element{polishable.length === 1 ? '' : 's'} can be polished
+            {tr('{0} element{1} can be polished', polishable.length, polishable.length === 1 ? '' : 's')}
           </div>
           {status && (
             <div style={{
               display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
               fontSize: 11, marginBottom: 8,
             }}>
-              <span style={{ color: '#3dd68c' }}>✓ {polishedCount} polished</span>
+              <span style={{ color: '#3dd68c' }}>✓ {polishedCount} {tr('polished')}</span>
               <span style={{ color: 'var(--muted-2)' }}>·</span>
               <span style={{ color: polishable.length - polishedCount ? '#e0c15c' : 'var(--muted)' }}>
-                {polishable.length - polishedCount} not polished yet
+                {polishable.length - polishedCount} {tr('not polished yet')}
               </span>
             </div>
           )}
           <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 10 }}>
-            Redraws the selected elements through the provider to upscale them and clean up
-            their edges. Costs one provider call per element. Lettering isn't touched here;
-            that's the Text step, earlier in this wizard.
+            {tr("Redraws the selected elements through the provider to upscale them and clean up their edges. Costs one provider call per element. Lettering isn't touched here; that's the Text step, earlier in this wizard.")}
           </div>
           {/* Measured, not guessed: a 6-model sweep over 4 elements (see
               tools/sweep_polish_text.py) scored every polished result BELOW the untouched
@@ -168,9 +168,7 @@ export function StepPolish({
             fontSize: 11, lineHeight: 1.55, marginBottom: 10, padding: '7px 9px', borderRadius: 6,
             color: '#e0c15c', border: '1px solid #5d5423', background: 'rgba(224,193,92,0.10)',
           }}>
-            ⚠ Measured across 6 models: polishing scored <strong>7-35 points worse</strong> than
-            leaving the extraction alone. It does sharpen edges, but every model shifts the
-            colours while redrawing. Worth it to rescue a visibly bad cut — not as a routine pass.
+            {tr('⚠ Measured across 6 models: polishing scored')} <strong>{tr('7-35 points worse')}</strong> {tr('than leaving the extraction alone. It does sharpen edges, but every model shifts the colours while redrawing. Worth it to rescue a visibly bad cut — not as a routine pass.')}
           </div>
 
           <div style={{ marginBottom: 8 }}>
@@ -198,11 +196,10 @@ export function StepPolish({
               style={{ marginTop: 1 }}
             />
             <span>
-              Redo elements that are already polished.
+              {tr('Redo elements that are already polished.')}
               {' '}
               <span style={{ color: 'var(--muted-2)' }}>
-                Off, a run picks up where a stopped one left off and only pays for what's
-                missing.
+                {tr("Off, a run picks up where a stopped one left off and only pays for what's missing.")}
               </span>
             </span>
           </label>
@@ -211,15 +208,15 @@ export function StepPolish({
             <div style={{ fontSize: 10.5, color: 'var(--muted)', marginBottom: 12 }}>
               🪙{' '}
               {perCall.loading
-                ? 'Estimating cost…'
+                ? tr('Estimating cost…')
                 : perCall.credits != null
                   ? [
                       selected.size > 0 && `~${fmtCredits(perCall.credits * willRun(Array.from(selected)))} for ${selected.size} selected`,
-                      `~${fmtCredits(perCall.credits * willRun(polishable.map((r) => r.id)))} for all ${polishable.length}`,
+                      tr('~{0} for all {1}', fmtCredits(perCall.credits * willRun(polishable.map((r) => r.id))), polishable.length),
                     ].filter(Boolean).join(' · ')
-                  : 'Cost unavailable'}
+                  : tr('Cost unavailable')}
               {status && !redoDone && polishedCount > 0 && (
-                <span> · {polishedCount} already done, not charged again</span>
+                <span> · {polishedCount} {tr('already done, not charged again')}</span>
               )}
             </div>
           )}
@@ -230,7 +227,7 @@ export function StepPolish({
               style={{ width: '100%', fontWeight: 700, padding: 11, background: '#e5484d', color: '#fff' }}
               onClick={stop}
             >
-              ⏹ Stop
+              {tr('⏹ Stop')}
             </button>
           ) : (
             <>
@@ -240,9 +237,9 @@ export function StepPolish({
                 disabled={selected.size === 0}
                 onClick={() => runPolish(Array.from(selected))}
               >
-                Polish {selected.size || ''} selected element{selected.size === 1 ? '' : 's'}
+                {tr('Polish {0} selected element{1}', selected.size || '', selected.size === 1 ? '' : 's')}
                 {selected.size > 0 && willRun(Array.from(selected)) !== selected.size
-                  && ` (${willRun(Array.from(selected))} to do)`}
+                  && tr(' ({0} to do)', willRun(Array.from(selected)))}
               </button>
               <button
                 className="btn btn-secondary"
@@ -250,9 +247,9 @@ export function StepPolish({
                 disabled={polishable.length === 0}
                 onClick={() => runPolish(undefined)}
               >
-                Polish all {polishable.length} element{polishable.length === 1 ? '' : 's'}
+                {tr('Polish all {0} element{1}', polishable.length, polishable.length === 1 ? '' : 's')}
                 {willRun(polishable.map((r) => r.id)) !== polishable.length
-                  && ` (${willRun(polishable.map((r) => r.id))} still to do)`}
+                  && tr(' ({0} still to do)', willRun(polishable.map((r) => r.id)))}
               </button>
             </>
           )}
@@ -264,20 +261,20 @@ export function StepPolish({
 
         <div className="card" style={{ padding: 12, marginTop: 12 }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Elements</span>
+            <span>{tr('Elements')}</span>
             <button
               className="pill"
               style={{ padding: '3px 8px', fontSize: 10.5 }}
               onClick={toggleAll}
               disabled={polishable.length === 0}
             >
-              {allSelected ? 'Deselect all' : 'Select all'}
+              {allSelected ? tr('Deselect all') : tr('Select all')}
             </button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 420, overflowY: 'auto', paddingRight: 2 }}>
             {polishable.length === 0 && (
               <div style={{ fontSize: 11.5, color: 'var(--muted)', textAlign: 'center', padding: '10px 4px' }}>
-                Nothing built yet — go back to Build first.
+                {tr('Nothing built yet — go back to Build first.')}
               </div>
             )}
             {polishable.map((r) => {
@@ -323,22 +320,22 @@ export function StepPolish({
                           having to be inferred from the preview. */}
                       <span style={{ fontSize: 10, color: 'var(--muted-2)' }}>·</span>
                       <span style={{ fontSize: 10, color: statusFor[r.id]?.polished ? '#3dd68c' : '#e0c15c' }}>
-                        {statusFor[r.id]?.polished ? '✓ polished' : 'not polished'}
+                        {statusFor[r.id]?.polished ? '✓ polished' : tr('not polished')}
                       </span>
                     </div>
                   </div>
                   {isRunningNow ? (
-                    <span style={{ fontSize: 10, color: 'var(--accent)', flexShrink: 0 }}>Polishing…</span>
+                    <span style={{ fontSize: 10, color: 'var(--accent)', flexShrink: 0 }}>{tr('Polishing…')}</span>
                   ) : busy !== 'polishing' && (
                     <button
                       className="btn btn-secondary"
                       style={{ padding: '3px 8px', fontSize: 10.5, flexShrink: 0 }}
                       title={statusFor[r.id]?.polished
-                        ? 'Already polished — this polishes it a second time'
-                        : 'Polish this element'}
+                        ? tr('Already polished — this polishes it a second time')
+                        : tr('Polish this element')}
                       onClick={(e) => { e.stopPropagation(); runPolish([r.id], true) }}
                     >
-                      {statusFor[r.id]?.polished ? 'Redo' : 'Polish'}
+                      {statusFor[r.id]?.polished ? tr('Redo') : tr('Polish')}
                     </button>
                   )}
                 </div>
@@ -349,7 +346,7 @@ export function StepPolish({
 
         {busy === 'idle' && (
           <button className="btn btn-secondary" style={{ width: '100%', padding: 9, marginTop: 12 }} onClick={next}>
-            See the result →
+            {tr('See the result →')}
           </button>
         )}
       </div>

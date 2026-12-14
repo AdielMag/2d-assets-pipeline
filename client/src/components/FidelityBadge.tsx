@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import type { Fidelity, ScreenFidelity } from '../api'
 
 /** Score bands. Extraction should land in "good"; a regenerated element that drifted in
@@ -48,6 +49,7 @@ export function FidelityBadge({ fidelity, compact }: { fidelity?: Fidelity | nul
 /** Whole-screen fidelity summary: quality of what was rebuilt, discounted by how much of
  *  the screen exists at all. Both numbers matter — a perfect half-screen is still half. */
 export function ScreenFidelityBar({ screen }: { screen?: ScreenFidelity | null }) {
+  const tr = useTranslate()
   if (!screen) return null
   const color = bandColor(screen.score)
   return (
@@ -58,7 +60,7 @@ export function ScreenFidelityBar({ screen }: { screen?: ScreenFidelity | null }
         borderRadius: 6, background: '#1c2027', border: '1px solid #2a2f38', fontSize: 11,
       }}
     >
-      <span style={{ color: 'var(--muted-2)' }}>Screen match</span>
+      <span style={{ color: 'var(--muted-2)' }}>{tr('Screen match')}</span>
       <span style={{ fontWeight: 700, color, fontVariantNumeric: 'tabular-nums' }}>
         {screen.score.toFixed(1)}
       </span>

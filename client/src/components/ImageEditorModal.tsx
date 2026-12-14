@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { api, storageUrl } from '../api'
 import type { Asset } from '../api'
@@ -41,6 +42,7 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
   onClose: () => void
   onSaved: (asset: Asset) => void
 }) {
+  const tr = useTranslate()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const previewCanvasRef = useRef<HTMLCanvasElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -950,14 +952,14 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
     setSaveError('')
     try {
       const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Export failed'))), 'image/png')
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(tr('Export failed')))), 'image/png')
       })
       const file = new File([blob], `${asset.name}-edited.png`, { type: 'image/png' })
       const updated = await api.uploadAssetVersion(asset.id, file, { preserveFraming: true })
       onSaved(updated)
       onClose()
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : 'Save failed')
+      setSaveError(e instanceof Error ? e.message : tr('Save failed'))
     } finally {
       setSaving(false)
     }
@@ -1027,12 +1029,12 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
         padding: '14px 20px', borderBottom: '1px solid var(--border)', flexShrink: 0,
       }}>
         <div style={{ fontSize: 15, fontWeight: 600 }}>
-          Edit — {asset.name}
-          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--muted)', marginLeft: 8 }}>{activeTool.label}</span>
+          {tr('Edit —')} {asset.name}
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--muted)', marginLeft: 8 }}>{tr(activeTool.label)}</span>
         </div>
         <button
           onClick={onClose}
-          title="Close"
+          title={tr('Close')}
           style={{ background: 'none', border: 'none', color: 'var(--muted)', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
         >
           ✕
@@ -1051,32 +1053,32 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
               className={tool === t.id ? 'btn btn-accent' : 'btn btn-secondary'}
               onClick={() => chooseTool(t.id)}
               disabled={saving}
-              title={t.hint}
+              title={tr(t.hint)}
               style={{ padding: '6px 12px', fontSize: 12 }}
             >
-              {t.label}
+              {tr(t.label)}
             </button>
           ))}
         </div>
 
         {isPaintTool && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Brush size</span>
+            <span style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{tr('Brush size')}</span>
             <input
               type="range"
               min={1}
               max={200}
               value={brushSize}
               onChange={(e) => setBrushSize(Number(e.target.value))}
-              title="1px is a single native pixel — zoom in to place it"
+              title={tr('1px is a single native pixel — zoom in to place it')}
               style={{ width: 160 }}
             />
             <span style={{ fontSize: 11, color: 'var(--muted-2)', width: 34 }}>{brushSize}px</span>
             <span
-              title="Hard edge cuts on a crisp circle; softer feathers the edge out so erased or cloned areas blend instead of leaving a visible rim"
+              title={tr('Hard edge cuts on a crisp circle; softer feathers the edge out so erased or cloned areas blend instead of leaving a visible rim')}
               style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap', marginLeft: 6, cursor: 'help' }}
             >
-              Edge
+              {tr('Edge')}
             </span>
             <input
               type="range"
@@ -1085,22 +1087,22 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
               value={softness}
               onChange={(e) => setSoftness(Number(e.target.value))}
               disabled={pixelBrush}
-              title={pixelBrush ? 'A 1px brush is always hard — it works on whole pixels' : '0 = hard edge, 100 = fully soft'}
+              title={pixelBrush ? tr('A 1px brush is always hard — it works on whole pixels') : tr('0 = hard edge, 100 = fully soft')}
               style={{ width: 110, opacity: pixelBrush ? 0.4 : 1 }}
             />
             <span style={{ fontSize: 11, color: 'var(--muted-2)', width: 54 }}>
-              {pixelBrush ? '1px' : softness === 0 ? 'Hard' : softness === 100 ? 'Soft' : `${softness}%`}
+              {pixelBrush ? '1px' : softness === 0 ? tr('Hard') : softness === 100 ? tr('Soft') : `${softness}%`}
             </span>
           </div>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Zoom</span>
-          <button onClick={() => zoomBy(1 / 1.25)} title="Zoom out" style={btnStyle}>−</button>
+          <span style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{tr('Zoom')}</span>
+          <button onClick={() => zoomBy(1 / 1.25)} title={tr('Zoom out')} style={btnStyle}>−</button>
           <select
             value={ZOOM_LEVELS.includes(zoomPct) ? String(zoomPct) : 'custom'}
             onChange={(e) => zoomToLevel(Number(e.target.value) / 100)}
-            title="Jump to a zoom level"
+            title={tr('Jump to a zoom level')}
             style={{
               background: 'none', border: '1px solid var(--border-2)', color: 'var(--text-2)',
               borderRadius: 5, fontSize: 11, height: 26, padding: '0 4px', cursor: 'pointer',
@@ -1111,49 +1113,49 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
               <option key={l} value={l}>{l}%</option>
             ))}
           </select>
-          <button onClick={() => zoomBy(1.25)} title="Zoom in" style={btnStyle}>+</button>
-          <button onClick={zoomToFit} title="Fit to window" style={{ ...btnStyle, width: 'auto', padding: '0 8px', fontSize: 11 }}>Fit</button>
+          <button onClick={() => zoomBy(1.25)} title={tr('Zoom in')} style={btnStyle}>+</button>
+          <button onClick={zoomToFit} title={tr('Fit to window')} style={{ ...btnStyle, width: 'auto', padding: '0 8px', fontSize: 11 }}>{tr('Fit')}</button>
           <button onClick={zoomTo100} title="100%" style={{ ...btnStyle, width: 'auto', padding: '0 8px', fontSize: 11 }}>100%</button>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Flip</span>
+          <span style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{tr('Flip')}</span>
           <button
             onClick={() => flip('h')}
             disabled={saving || drawing}
-            title={selection ? 'Flip the selection horizontally' : 'Flip the whole image horizontally'}
+            title={selection ? tr('Flip the selection horizontally') : tr('Flip the whole image horizontally')}
             style={{ ...btnStyle, width: 'auto', padding: '0 9px', fontSize: 11 }}
           >
-            ⇄ H
+            {tr('⇄ H')}
           </button>
           <button
             onClick={() => flip('v')}
             disabled={saving || drawing}
-            title={selection ? 'Flip the selection vertically' : 'Flip the whole image vertically'}
+            title={selection ? tr('Flip the selection vertically') : tr('Flip the whole image vertically')}
             style={{ ...btnStyle, width: 'auto', padding: '0 9px', fontSize: 11 }}
           >
-            ⇅ V
+            {tr('⇅ V')}
           </button>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--muted)', cursor: 'pointer' }}>
             <input type="checkbox" checked={showGuides} onChange={(e) => setShowGuides(e.target.checked)} />
-            Guides
+            {tr('Guides')}
           </label>
           <label
-            title="Moving sticks to the centre, thirds and edges — hold Alt while dragging to bypass"
+            title={tr('Moving sticks to the centre, thirds and edges — hold Alt while dragging to bypass')}
             style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--muted)', cursor: 'pointer' }}
           >
             <input type="checkbox" checked={snapEnabled} onChange={(e) => setSnapEnabled(e.target.checked)} />
-            Snap
+            {tr('Snap')}
           </label>
         </div>
 
         {tool === 'clone' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 11.5, color: cloneSource ? 'var(--text-2)' : 'var(--muted)' }}>
-              {cloneSource ? 'Source set — drag to clone' : 'Alt+Click anywhere to set a clone source'}
+              {cloneSource ? tr('Source set — drag to clone') : tr('Alt+Click anywhere to set a clone source')}
             </span>
             {cloneSource && (
               <button
@@ -1162,7 +1164,7 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
                 disabled={drawing || saving}
                 style={{ padding: '4px 10px', fontSize: 11 }}
               >
-                Clear source
+                {tr('Clear source')}
               </button>
             )}
           </div>
@@ -1171,7 +1173,7 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
         {selection && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 11.5, color: 'var(--text-2)', whiteSpace: 'nowrap' }}>
-              Selection {Math.round(selection.w)}×{Math.round(selection.h)}
+              {tr('Selection')} {Math.round(selection.w)}×{Math.round(selection.h)}
             </span>
             <button
               className="btn btn-secondary"
@@ -1179,20 +1181,20 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
               disabled={drawing || saving}
               style={{ padding: '4px 10px', fontSize: 11 }}
             >
-              Deselect
+              {tr('Deselect')}
             </button>
           </div>
         )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button className="btn btn-secondary" onClick={undo} disabled={!canUndo || saving} title="Undo (Ctrl+Z)" style={{ padding: '6px 12px', fontSize: 12 }}>
-            ↶ Undo
+          <button className="btn btn-secondary" onClick={undo} disabled={!canUndo || saving} title={tr('Undo (Ctrl+Z)')} style={{ padding: '6px 12px', fontSize: 12 }}>
+            {tr('↶ Undo')}
           </button>
-          <button className="btn btn-secondary" onClick={redo} disabled={!canRedo || saving} title="Redo (Ctrl+Shift+Z)" style={{ padding: '6px 12px', fontSize: 12 }}>
-            ↷ Redo
+          <button className="btn btn-secondary" onClick={redo} disabled={!canRedo || saving} title={tr('Redo (Ctrl+Shift+Z)')} style={{ padding: '6px 12px', fontSize: 12 }}>
+            {tr('↷ Redo')}
           </button>
           <button className="btn btn-secondary" onClick={loadImage} disabled={saving} style={{ padding: '6px 12px', fontSize: 12 }}>
-            Reset
+            {tr('Reset')}
           </button>
         </div>
 
@@ -1202,15 +1204,15 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
 
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn btn-secondary" onClick={onClose} disabled={saving} style={{ padding: '7px 14px', fontSize: 12 }}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button className="btn btn-accent" onClick={save} disabled={saving || !dirty} style={{ padding: '7px 14px', fontSize: 12, fontWeight: 700 }}>
-            {saving ? 'Saving…' : 'Save as new version'}
+            {saving ? tr('Saving…') : tr('Save as new version')}
           </button>
         </div>
       </div>
 
-      {loadError && <div style={{ color: '#ff7b7b', fontSize: 12, padding: '8px 20px' }}>{loadError}</div>}
+      {loadError && <div style={{ color: '#ff7b7b', fontSize: 12, padding: '8px 20px' }}>{tr(loadError)}</div>}
 
       {/* Scrollable/zoomable canvas area */}
       <div
@@ -1370,7 +1372,7 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
                   position: 'absolute', left: 14, top: -9, whiteSpace: 'nowrap', fontSize: 10, color: '#4ade80',
                   background: 'rgba(0,0,0,0.65)', padding: '1px 5px', borderRadius: 3,
                 }}>
-                  Click to set source
+                  {tr('Click to set source')}
                 </div>
               </div>
             )}
@@ -1379,10 +1381,10 @@ export default function ImageEditorModal({ asset, onClose, onSaved }: {
       </div>
 
       <div style={{ fontSize: 10.5, color: 'var(--muted-2)', padding: '8px 20px', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
-        {activeTool.hint}
-        {selection && isPaintTool ? ' · confined to the selection' : ''}
-        {hasFloating ? ' · moved pixels settle when you switch tool, deselect or save' : ''}
-        {' · '}Esc deselects · Ctrl+Z / Ctrl+Shift+Z undo & redo · scroll to zoom (up to {MAX_ZOOM * 100}%) · middle-drag to pan · saving adds this as a new version — the original stays in the version history.
+        {tr(activeTool.hint)}
+        {selection && isPaintTool ? tr(' · confined to the selection') : ''}
+        {hasFloating ? tr(' · moved pixels settle when you switch tool, deselect or save') : ''}
+        {' · '}{tr('Esc deselects · Ctrl+Z / Ctrl+Shift+Z undo & redo · scroll to zoom (up to')} {MAX_ZOOM * 100}{tr('%) · middle-drag to pan · saving adds this as a new version — the original stays in the version history.')}
       </div>
     </div>
   )

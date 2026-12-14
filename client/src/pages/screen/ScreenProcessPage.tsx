@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../api'
 import type { Atlas, Mockup, MockupScore, ProgressEvent, SplitProposal } from '../../api'
@@ -39,6 +40,7 @@ const STEPS = [
  *  screen while it is the one being worked on, and the last stage is the payoff: the
  *  screen rebuilt out of the assets that were just made. */
 export default function ScreenProcessPage() {
+  const tr = useTranslate()
   const { project, generationStore, pushGenerationEvent, startGenerationRun, endGenerationRun, loadGenerationHistory } = useApp()
 
   const [step, setStep] = useState(0)
@@ -139,14 +141,14 @@ export default function ScreenProcessPage() {
     abortRef.current?.abort()
     abortRef.current = null
     setBusy('idle')
-    const ev: ProgressEvent = { step: 'cancel', status: 'error', message: 'Stopped.' }
+    const ev: ProgressEvent = { step: 'cancel', status: 'error', message: tr('Stopped.') }
     pushProgress(ev)
     if (mockupId) {
       pushGenerationEvent(`mockup-${mockupId}`, ev)
       endGenerationRun(`mockup-${mockupId}`)
     }
     reload().catch(() => {})
-  }, [mockupId, pushProgress, pushGenerationEvent, endGenerationRun, reload])
+  }, [mockupId, pushProgress, pushGenerationEvent, endGenerationRun, reload, tr])
 
   const refreshPreview = useCallback(async (id: number) => {
     const p = await api.previewScreen(id)
@@ -166,7 +168,7 @@ export default function ScreenProcessPage() {
   ], [mockup, regions.length, builtCount])
 
   if (!project) {
-    return <div style={{ color: 'var(--muted)' }}>No project selected. Create one on the Projects page.</div>
+    return <div style={{ color: 'var(--muted)' }}>{tr('No project selected. Create one on the Projects page.')}</div>
   }
 
   const goto = async (i: number) => {
@@ -196,8 +198,8 @@ export default function ScreenProcessPage() {
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 4 }}>
-        <h1>Screen breakdown</h1>
-        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{STEPS[step].hint}</span>
+        <h1>{tr('Screen breakdown')}</h1>
+        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{tr(STEPS[step].hint)}</span>
       </div>
 
       {/* Stepper */}
@@ -210,7 +212,7 @@ export default function ScreenProcessPage() {
             <div key={s.key} style={{ display: 'flex', alignItems: 'center', flex: i === STEPS.length - 1 ? 0 : 1 }}>
               <div
                 onClick={() => goto(i)}
-                title={open ? s.hint : 'Finish the earlier steps first'}
+                title={open ? tr(s.hint) : tr('Finish the earlier steps first')}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 7, padding: '6px 12px', borderRadius: 8,
                   cursor: open ? 'pointer' : 'default', opacity: open ? 1 : 0.4,
@@ -235,7 +237,7 @@ export default function ScreenProcessPage() {
                     color: active ? '#a9bcff' : done ? 'var(--text-2)' : 'var(--muted)',
                   }}
                 >
-                  {s.label}
+                  {tr(s.label)}
                 </span>
               </div>
               {i < STEPS.length - 1 && (

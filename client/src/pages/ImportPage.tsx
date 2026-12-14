@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, ASSET_TYPES, TYPE_DOT, TYPE_LABEL } from '../api'
@@ -28,18 +29,20 @@ const extOf = (filename: string) => filename.split('.').pop()?.toLowerCase() ?? 
 const message = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
 
 function StatusChip({ item }: { item: QueueItem }) {
+  const tr = useTranslate()
   const map: Record<ItemStatus, { label: string; color: string }> = {
-    pending: { label: 'Ready', color: 'var(--muted)' },
-    previewing: { label: 'Keying…', color: 'var(--accent)' },
-    importing: { label: 'Saving…', color: 'var(--accent)' },
-    done: { label: '✓ Saved', color: 'var(--green)' },
-    error: { label: 'Failed', color: '#ff7b7b' },
+    pending: { label: tr('Ready'), color: 'var(--muted)' },
+    previewing: { label: tr('Keying…'), color: 'var(--accent)' },
+    importing: { label: tr('Saving…'), color: 'var(--accent)' },
+    done: { label: tr('✓ Saved'), color: 'var(--green)' },
+    error: { label: tr('Failed'), color: '#ff7b7b' },
   }
   const { label, color } = map[item.status]
   return <span style={{ fontSize: 10.5, fontWeight: 600, color }}>{label}</span>
 }
 
 export default function ImportPage() {
+  const tr = useTranslate()
   const { project } = useApp()
   const navigate = useNavigate()
 
@@ -139,7 +142,7 @@ export default function ImportPage() {
 
   const addDomain = async () => {
     if (!project) return
-    const name = window.prompt('New domain name')
+    const name = window.prompt(tr('New domain name'))
     if (!name) return
     const created = await api.createAtlas(project.id, { name, parent_id: null })
     setAtlases(await api.listAtlases(project.id))
@@ -171,27 +174,25 @@ export default function ImportPage() {
   }
 
   if (!project) {
-    return <div style={{ color: 'var(--muted)' }}>No project selected. Create one on the Projects page.</div>
+    return <div style={{ color: 'var(--muted)' }}>{tr('No project selected. Create one on the Projects page.')}</div>
   }
 
   const queued = items.filter((it) => it.status !== 'done').length
   const savedCount = items.filter((it) => it.status === 'done').length
-  const domainName = atlasId == null ? 'Unassigned' : atlases.find((a) => a.id === atlasId)?.name ?? ''
+  const domainName = atlasId == null ? tr('Unassigned') : atlases.find((a) => a.id === atlasId)?.name ?? ''
 
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6, gap: 16 }}>
-        <h1 style={{ whiteSpace: 'nowrap' }}>Import Cutouts</h1>
+        <h1 style={{ whiteSpace: 'nowrap' }}>{tr('Import Cutouts')}</h1>
         {savedCount > 0 && (
           <button className="btn btn-secondary" onClick={() => navigate('/assets')}>
-            View {savedCount} imported asset{savedCount === 1 ? '' : 's'} →
+            {tr('View {0} imported asset{1} →', savedCount, savedCount === 1 ? '' : 's')}
           </button>
         )}
       </div>
       <div style={{ fontSize: 12.5, color: 'var(--muted)', marginBottom: 20, lineHeight: 1.5 }}>
-        Drop images drawn on a solid magenta (<span className="mono">#FF00FF</span>) background. The key is
-        removed, edges are de-fringed, and each image is saved as an asset in the domain you pick.
-        Files that already have real transparency are passed through untouched.
+        {tr('Drop images drawn on a solid magenta (')}<span className="mono">#FF00FF</span>{tr(') background. The key is removed, edges are de-fringed, and each image is saved as an asset in the domain you pick. Files that already have real transparency are passed through untouched.')}
       </div>
 
       <div className="card" style={{ padding: 16, borderRadius: 11, marginBottom: 18 }}>
@@ -204,32 +205,32 @@ export default function ImportPage() {
                 value={atlasId ?? ''}
                 onChange={(e) => setAtlasId(e.target.value ? Number(e.target.value) : null)}
               >
-                <option value="">Unassigned</option>
+                <option value="">{tr('Unassigned')}</option>
                 {atlases.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
-              <button className="btn btn-secondary" title="Create a domain" onClick={addDomain}>+</button>
+              <button className="btn btn-secondary" title={tr('Create a domain')} onClick={addDomain}>+</button>
             </div>
           </div>
           <div style={{ minWidth: 150, flex: '0 1 170px' }}>
-            <div className="field-label">Resolution</div>
+            <div className="field-label">{tr('Resolution')}</div>
             <input
               className="input"
               value={resolution}
               onChange={(e) => setResolution(e.target.value)}
-              placeholder="Original size"
-              title="Leave blank to keep each image at the size it came in at"
+              placeholder={tr('Original size')}
+              title={tr('Leave blank to keep each image at the size it came in at')}
             />
           </div>
           <div style={{ minWidth: 190, flex: '0 1 210px' }}>
-            <div className="field-label">Framing</div>
+            <div className="field-label">{tr('Framing')}</div>
             <div className="seg-row">
-              <div className={`seg seg-sm${trim ? ' active' : ''}`} onClick={() => setTrim(true)}>Trim</div>
-              <div className={`seg seg-sm${!trim ? ' active' : ''}`} onClick={() => setTrim(false)}>Keep framing</div>
+              <div className={`seg seg-sm${trim ? ' active' : ''}`} onClick={() => setTrim(true)}>{tr('Trim')}</div>
+              <div className={`seg seg-sm${!trim ? ' active' : ''}`} onClick={() => setTrim(false)}>{tr('Keep framing')}</div>
             </div>
           </div>
         </div>
 
-        <div className="field-label" style={{ marginTop: 14, marginBottom: 8 }}>Type</div>
+        <div className="field-label" style={{ marginTop: 14, marginBottom: 8 }}>{tr('Type')}</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {ASSET_TYPES.map((t) => (
             <div
@@ -245,10 +246,10 @@ export default function ImportPage() {
 
         {type !== 'tile' && type !== 'sprite_sheet' && (
           <>
-            <div className="field-label" style={{ marginTop: 14, marginBottom: 8 }}>Slicing Mode</div>
+            <div className="field-label" style={{ marginTop: 14, marginBottom: 8 }}>{tr('Slicing Mode')}</div>
             <div className="seg-row" style={{ maxWidth: 420 }}>
-              <div className={`seg${sliced ? ' active' : ''}`} onClick={() => setSliced(true)}>✂ Sliced (9-Slice)</div>
-              <div className={`seg${!sliced ? ' active' : ''}`} onClick={() => setSliced(false)}>🖼 Non-Sliced</div>
+              <div className={`seg${sliced ? ' active' : ''}`} onClick={() => setSliced(true)}>{tr('✂ Sliced (9-Slice)')}</div>
+              <div className={`seg${!sliced ? ' active' : ''}`} onClick={() => setSliced(false)}>{tr('🖼 Non-Sliced')}</div>
             </div>
           </>
         )}
@@ -267,10 +268,10 @@ export default function ImportPage() {
         }}
       >
         <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 4 }}>
-          Drop images here, or click to browse
+          {tr('Drop images here, or click to browse')}
         </div>
         <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>
-          PNG, JPG, WEBP or BMP · multiple files at once
+          {tr('PNG, JPG, WEBP or BMP · multiple files at once')}
         </div>
         <input
           ref={fileInput}
@@ -286,13 +287,13 @@ export default function ImportPage() {
         <>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 12 }}>
             <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-              {queued} to import into <strong style={{ color: 'var(--text-2)' }}>{domainName}</strong>
-              {resolution.trim() ? ` · ${resolution.trim()}` : ' · original size'}
+              {queued} {tr('to import into')} <strong style={{ color: 'var(--text-2)' }}>{domainName}</strong>
+              {resolution.trim() ? ` · ${resolution.trim()}` : tr(' · original size')}
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              {savedCount > 0 && <button className="btn btn-secondary" onClick={clearDone}>Clear saved</button>}
+              {savedCount > 0 && <button className="btn btn-secondary" onClick={clearDone}>{tr('Clear saved')}</button>}
               <button className="btn btn-accent" disabled={busy || queued === 0} onClick={importAll}>
-                {busy ? 'Importing…' : `Import ${queued} asset${queued === 1 ? '' : 's'}`}
+                {busy ? tr('Importing…') : tr('Import {0} asset{1}', queued, queued === 1 ? '' : 's')}
               </button>
             </div>
           </div>
@@ -308,7 +309,7 @@ export default function ImportPage() {
                     {it.cutUrl
                       ? <img src={it.cutUrl} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                       : <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>
-                          {it.status === 'previewing' ? 'keying…' : it.previewError ? 'no preview' : ''}
+                          {it.status === 'previewing' ? tr('keying…') : it.previewError ? tr('no preview') : ''}
                         </span>}
                   </div>
                 </div>
@@ -327,12 +328,12 @@ export default function ImportPage() {
                         onClick={() => navigate(`/assets/${it.assetId}`)}
                         style={{ fontSize: 10.5, color: 'var(--accent)', cursor: 'pointer' }}
                       >
-                        Open →
+                        {tr('Open →')}
                       </span>
                     ) : (
                       <span
                         onClick={() => removeItem(it.id)}
-                        title="Remove from queue"
+                        title={tr('Remove from queue')}
                         style={{ fontSize: 12, color: 'var(--muted)', cursor: 'pointer', padding: '0 3px' }}
                       >
                         ×

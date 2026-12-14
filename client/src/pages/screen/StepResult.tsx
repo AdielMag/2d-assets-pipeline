@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, storageUrl, TYPE_DOT, TYPE_LABEL } from '../../api'
@@ -23,6 +24,7 @@ const selectedImage = (a: Asset | undefined) => {
 export function StepResult({
   project, mockup, previewPath, missing, score, selectedRegionId, setSelectedRegionId, reload, refreshPreview,
 }: StepProps) {
+  const tr = useTranslate()
   const navigate = useNavigate()
   const [assetList, setAssetList] = useState<Asset[]>([])
   const [assigningRegionId, setAssigningRegionId] = useState<number | null>(null)
@@ -66,7 +68,7 @@ export function StepResult({
         await refreshPreview(mockup.id).catch(() => {})
       }
     } catch (e) {
-      console.error('Failed to assign asset', e)
+      console.error(tr('Failed to assign asset'), e)
     } finally {
       setAssigningRegionId(null)
     }
@@ -80,11 +82,11 @@ export function StepResult({
     setBuildMissing([])
     try {
       const res = await api.exportMockupScreen(mockup.id, prefabName.trim() || undefined)
-      setBuildMessage(`Built ${res.path} (${res.count} element${res.count === 1 ? '' : 's'})`)
+      setBuildMessage(tr('Built {0} ({1} element{2})', res.path, res.count, res.count === 1 ? '' : 's'))
       setBuildMissing(res.missing)
-      setBuildErrors(res.export_errors.map((e) => `Asset ${e.asset_id}: ${e.error}`))
+      setBuildErrors(res.export_errors.map((e) => tr('Asset {0}: {1}', e.asset_id, e.error)))
     } catch (e) {
-      setBuildErrors([e instanceof Error ? e.message : 'Build failed'])
+      setBuildErrors([e instanceof Error ? e.message : tr('Build failed')])
     } finally {
       setBuildBusy(false)
     }
@@ -109,7 +111,7 @@ export function StepResult({
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 20, alignItems: 'start' }}>
       <div>
-        <div className="field-label">Drag the handle to compare the original with your rebuilt screen</div>
+        <div className="field-label">{tr('Drag the handle to compare the original with your rebuilt screen')}</div>
         <RegionCanvas
           imagePath={mockup.image_path}
           regions={regions}
@@ -122,7 +124,7 @@ export function StepResult({
         {score?.screen && <div style={{ marginTop: 10 }}><ScreenFidelityBar screen={score.screen} /></div>}
         {missing.length > 0 && (
           <div style={{ fontSize: 11.5, color: 'var(--warm)', marginTop: 8 }}>
-            Not yet built: {missing.join(', ')}
+            {tr('Not yet built:')} {missing.join(', ')}
           </div>
         )}
       </div>
@@ -131,23 +133,23 @@ export function StepResult({
         {/* Top summary card */}
         <div className="card" style={{ padding: 14, marginBottom: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-            {built.length} of {regions.length} elements built
+            {built.length} {tr('of')} {regions.length} {tr('elements built')}
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6 }}>
-            Assign existing assets to regions below, or open them in your asset library to adjust prompts and 9-slices.
+            {tr('Assign existing assets to regions below, or open them in your asset library to adjust prompts and 9-slices.')}
           </div>
           <button
             className="btn btn-secondary"
             style={{ width: '100%', marginTop: 12, padding: 9 }}
             onClick={() => navigate('/export')}
           >
-            Export to Unity →
+            {tr('Export to Unity →')}
           </button>
           <input
             type="text"
             className="input"
             style={{ width: '100%', marginTop: 8 }}
-            placeholder={`Prefab name (default: ${mockup.name || `Mockup${mockup.id}`})`}
+            placeholder={tr('Prefab name (default: {0})', mockup.name || `Mockup${mockup.id}`)}
             value={prefabName}
             onChange={(e) => setPrefabName(e.target.value)}
           />
@@ -156,14 +158,14 @@ export function StepResult({
             style={{ width: '100%', marginTop: 8, padding: 9 }}
             disabled={buildBusy || built.length === 0 || !project.unity_path}
             onClick={buildScreenPrefab}
-            title="Export every built element's PNG and reconstruct this screen as a Unity prefab, with each sprite placed, sized and anchored to match this mockup"
+            title={tr("Export every built element's PNG and reconstruct this screen as a Unity prefab, with each sprite placed, sized and anchored to match this mockup")}
           >
-            {buildBusy ? 'Building…' : 'Build Screen Prefab →'}
+            {buildBusy ? tr('Building…') : tr('Build Screen Prefab →')}
           </button>
           {buildMessage && <div style={{ color: 'var(--green)', fontSize: 11.5, marginTop: 8 }}>{buildMessage}</div>}
           {buildMissing.length > 0 && (
             <div style={{ fontSize: 11, color: 'var(--warm)', marginTop: 6 }}>
-              Skipped (not built): {buildMissing.join(', ')}
+              {tr('Skipped (not built):')} {buildMissing.join(', ')}
             </div>
           )}
           {buildErrors.map((e) => (
@@ -174,8 +176,8 @@ export function StepResult({
         {/* Region List */}
         <div className="card" style={{ padding: 12, marginBottom: selectedRegion ? 12 : 0 }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Regions & Asset Assignments</span>
-            <span style={{ fontSize: 11, color: 'var(--muted)' }}>{regions.length} regions</span>
+            <span>{tr('Regions & Asset Assignments')}</span>
+            <span style={{ fontSize: 11, color: 'var(--muted)' }}>{regions.length} {tr('regions')}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 380, overflowY: 'auto', paddingRight: 2 }}>
             {regions.map((r) => {
@@ -223,7 +225,7 @@ export function StepResult({
                     {r.asset_id && asset && (
                       <span
                         onClick={(e) => { e.stopPropagation(); setEditingAsset(asset) }}
-                        title="Edit image"
+                        title={tr('Edit image')}
                         style={{ fontSize: 12, flexShrink: 0, cursor: 'pointer' }}
                       >
                         ✏️
@@ -233,9 +235,9 @@ export function StepResult({
                       <span
                         onClick={(e) => { e.stopPropagation(); navigate(`/assets/${r.asset_id}`) }}
                         style={{ fontSize: 10.5, color: 'var(--accent)', flexShrink: 0, whiteSpace: 'nowrap' }}
-                        title="Open this asset to edit or regenerate it"
+                        title={tr('Open this asset to edit or regenerate it')}
                       >
-                        Open →
+                        {tr('Open →')}
                       </span>
                     )}
                   </div>
@@ -252,9 +254,9 @@ export function StepResult({
                         handleAssignAsset(r.id, val)
                       }}
                     >
-                      <option value="">(Unassigned / Not built)</option>
+                      <option value="">{tr('(Unassigned / Not built)')}</option>
                       {matchingTypeAssets.length > 0 && (
-                        <optgroup label={`Matching (${TYPE_LABEL[r.asset_type]})`}>
+                        <optgroup label={tr('Matching ({0})', TYPE_LABEL[r.asset_type])}>
                           {matchingTypeAssets.map((a) => (
                             <option key={a.id} value={a.id}>
                               {a.name}
@@ -272,7 +274,7 @@ export function StepResult({
                         </optgroup>
                       )}
                     </select>
-                    {isBusy && <span style={{ fontSize: 10, color: 'var(--accent)' }}>Saving…</span>}
+                    {isBusy && <span style={{ fontSize: 10, color: 'var(--accent)' }}>{tr('Saving…')}</span>}
                   </div>
                 </div>
               )
@@ -286,10 +288,10 @@ export function StepResult({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>
-                  Assign to {selectedRegion.name}
+                  {tr('Assign to')} {selectedRegion.name}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>
-                  Pick from created assets in this project
+                  {tr('Pick from created assets in this project')}
                 </div>
               </div>
               {selectedRegion.asset_id && (
@@ -299,7 +301,7 @@ export function StepResult({
                   onClick={() => handleAssignAsset(selectedRegion.id, null)}
                   disabled={assigningRegionId === selectedRegion.id}
                 >
-                  Unassign
+                  {tr('Unassign')}
                 </button>
               )}
             </div>
@@ -309,7 +311,7 @@ export function StepResult({
               <input
                 className="input"
                 type="text"
-                placeholder="Search assets…"
+                placeholder={tr('Search assets…')}
                 value={assetSearch}
                 onChange={(e) => setAssetSearch(e.target.value)}
                 style={{ padding: '4px 8px', fontSize: 11, height: 26 }}
@@ -320,14 +322,14 @@ export function StepResult({
                   style={{ padding: '3px 8px', fontSize: 10.5 }}
                   onClick={() => setFilterTypeOnly(false)}
                 >
-                  All ({assetList.length})
+                  {tr('All (')}{assetList.length})
                 </button>
                 <button
                   className={`pill ${filterTypeOnly ? 'active' : ''}`}
                   style={{ padding: '3px 8px', fontSize: 10.5 }}
                   onClick={() => setFilterTypeOnly(true)}
                 >
-                  {TYPE_LABEL[selectedRegion.asset_type]} only ({assetList.filter((a) => a.type === selectedRegion.asset_type).length})
+                  {TYPE_LABEL[selectedRegion.asset_type]} {tr('only (')}{assetList.filter((a) => a.type === selectedRegion.asset_type).length})
                 </button>
               </div>
             </div>
@@ -335,7 +337,7 @@ export function StepResult({
             {/* Asset Thumbnails Grid */}
             {filteredAssets.length === 0 ? (
               <div style={{ fontSize: 11, color: 'var(--muted)', textAlign: 'center', padding: '16px 8px' }}>
-                {assetList.length === 0 ? 'No assets created yet in this project.' : 'No matching assets found.'}
+                {assetList.length === 0 ? tr('No assets created yet in this project.') : tr('No matching assets found.')}
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, maxHeight: 220, overflowY: 'auto', paddingRight: 2 }}>
@@ -353,14 +355,14 @@ export function StepResult({
                         border: `1px solid ${isCurrent ? 'var(--accent)' : 'var(--border)'}`,
                         transition: 'all 0.15s ease',
                       }}
-                      title={`Assign ${a.name} (${TYPE_LABEL[a.type]})`}
+                      title={tr('Assign {0} ({1})', a.name, TYPE_LABEL[a.type])}
                     >
                       <div className="checkerboard checkerboard-sm" style={{ width: 44, height: 44, borderRadius: 4, overflow: 'hidden' }}>
                         {img ? (
                           <img src={storageUrl(img)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                         ) : (
                           <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted-2)', fontSize: 9 }}>
-                            no img
+                            {tr('no img')}
                           </div>
                         )}
                       </div>
@@ -368,7 +370,7 @@ export function StepResult({
                         {a.name}
                       </span>
                       <span style={{ fontSize: 9, color: isCurrent ? 'var(--accent)' : 'var(--muted-2)' }}>
-                        {isCurrent ? 'Selected ✓' : TYPE_LABEL[a.type]}
+                        {isCurrent ? tr('Selected ✓') : TYPE_LABEL[a.type]}
                       </span>
                     </div>
                   )

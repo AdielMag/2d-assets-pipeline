@@ -796,14 +796,14 @@ const QUOTA_ERROR_RE = /quota|rate.?limit|429|resource_exhausted/i
  * which already carry an explicit `data.quota_exceeded` flag from the server). */
 export const isQuotaError = (message: string | null | undefined) => QUOTA_ERROR_RE.test(message || '')
 
-export function timeAgo(iso: string): string {
+export function timeAgo(iso: string, tr: (message: string, ...values: unknown[]) => string): string {
   const then = new Date(iso.endsWith('Z') ? iso : iso + 'Z').getTime()
   const mins = Math.max(0, Math.round((Date.now() - then) / 60000))
-  if (mins < 1) return 'Just now'
-  if (mins < 60) return `${mins} min ago`
+  if (mins < 1) return tr("Just now")
+  if (mins < 60) return tr("{0} min ago", mins)
   const hours = Math.round(mins / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return tr("{0}h ago", hours)
   const days = Math.round(hours / 24)
-  if (days < 7) return `${days}d ago`
-  return `${Math.round(days / 7)}w ago`
+  if (days < 7) return tr("{0}d ago", days)
+  return tr("{0}w ago", Math.round(days / 7))
 }

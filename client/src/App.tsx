@@ -1,3 +1,5 @@
+import { useTranslate } from './i18n'
+import { LanguageSelect } from './Language'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from './AppContext'
@@ -77,6 +79,7 @@ function StatusDot({ ok }: { ok: boolean }) {
 }
 
 function ProviderCard() {
+  const tr = useTranslate()
   const { status } = useApp()
   // A provider row is "on" only when it's both usable and not disabled in Settings.
   const en = status?.enabled
@@ -90,9 +93,9 @@ function ProviderCard() {
               <circle cx="8" cy="6.5" r="1.3" fill="currentColor" />
             </svg>
           ),
-          label: `Antigravity · ${!en?.antigravity ? 'off' : status.antigravity?.ok ? 'ready' : 'not set up'}`,
+          label: `Antigravity · ${!en?.antigravity ? tr('off') : status.antigravity?.ok ? tr('ready') : tr('not set up')}`,
           ok: !!en?.antigravity && !!status.antigravity?.ok,
-          title: status.antigravity?.detail || 'Google Antigravity CLI status',
+          title: status.antigravity?.detail || tr('Google Antigravity CLI status'),
         },
         {
           name: 'higgsfield',
@@ -103,9 +106,9 @@ function ProviderCard() {
               <rect x="16.5" y="3" width="4.5" height="18" rx="1" fill="#7C5CFC" />
             </svg>
           ),
-          label: `Higgsfield · ${!en?.higgsfield ? 'off' : status.higgsfield?.ok ? 'ready' : 'not set up'}`,
+          label: `Higgsfield · ${!en?.higgsfield ? tr('off') : status.higgsfield?.ok ? tr('ready') : tr('not set up')}`,
           ok: !!en?.higgsfield && !!status.higgsfield?.ok,
-          title: status.higgsfield?.detail || 'Higgsfield CLI status',
+          title: status.higgsfield?.detail || tr('Higgsfield CLI status'),
         },
         {
           name: 'claude',
@@ -114,9 +117,9 @@ function ProviderCard() {
               <path d="M8 1a1 1 0 0 1 1 1v4.2a1 1 0 0 0 .8.98L14 8a1 1 0 0 1 0 2l-4.2.82a1 1 0 0 0-.8.98V15a1 1 0 0 1-2 0v-4.2a1 1 0 0 0-.8-.98L2 9a1 1 0 0 1 0-2l4.2-.82a1 1 0 0 0 .8-.98V2a1 1 0 0 1 1-1z" />
             </svg>
           ),
-          label: `Claude · ${status.llm_clis?.claude?.ok ? 'found' : 'missing'}`,
+          label: `Claude · ${status.llm_clis?.claude?.ok ? tr('found') : tr('missing')}`,
           ok: !!status.llm_clis?.claude?.ok,
-          title: status.llm_clis?.claude?.ok ? 'Claude CLI executable detected on PATH' : 'Claude CLI executable not found on PATH',
+          title: status.llm_clis?.claude?.ok ? tr('Claude CLI executable detected on PATH') : tr('Claude CLI executable not found on PATH'),
         },
       ]
     : []
@@ -125,16 +128,16 @@ function ProviderCard() {
     <NavLink
       to="/providers"
       className="nav-item"
-      title="Manage AI providers, CLI agents & API keys"
+      title={tr('Manage AI providers, CLI agents & API keys')}
       style={{ background: '#1e232a', border: '1px solid var(--border)', borderRadius: 9, padding: '11px 12px', display: 'flex', flexDirection: 'column', gap: 7, alignItems: 'stretch' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 1 }}>
         <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-          Providers
+          {tr('Providers')}
         </span>
-        <span style={{ fontSize: 10, color: 'var(--muted-2)' }}>manage →</span>
+        <span style={{ fontSize: 10, color: 'var(--muted-2)' }}>{tr('manage →')}</span>
       </div>
-      {items.length === 0 && <div style={{ fontSize: 11.5, color: 'var(--muted-2)' }}>Checking…</div>}
+      {items.length === 0 && <div style={{ fontSize: 11.5, color: 'var(--muted-2)' }}>{tr('Checking…')}</div>}
       {items.map((item) => (
         <div key={item.name} title={item.title} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 11.5, color: 'var(--text-2)' }}>
           <StatusDot ok={item.ok} />
@@ -147,11 +150,12 @@ function ProviderCard() {
 }
 
 function BackToProjects() {
+  const tr = useTranslate()
   const navigate = useNavigate()
   return (
     <div
       onClick={() => navigate('/')}
-      title="Back to all projects"
+      title={tr('Back to all projects')}
       className="back-to-projects"
       style={{
         display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', userSelect: 'none',
@@ -161,12 +165,13 @@ function BackToProjects() {
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ flexShrink: 0 }}>
         <polyline points="9.5,3 4.5,8 9.5,13" />
       </svg>
-      <span>All Projects</span>
+      <span>{tr('All Projects')}</span>
     </div>
   )
 }
 
 function ProjectSwitcher() {
+  const tr = useTranslate()
   const { projects, project, selectProject } = useApp()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -182,7 +187,7 @@ function ProjectSwitcher() {
     <div style={{ position: 'relative' }} onClick={(e) => e.stopPropagation()}>
       <div
         onClick={() => setOpen((o) => !o)}
-        title="Switch active project workspace"
+        title={tr('Switch active project workspace')}
         style={{
           display: 'flex', alignItems: 'center', gap: 8, background: '#1e232a',
           border: '1px solid var(--border-2)', borderRadius: 7, padding: '6px 12px',
@@ -193,7 +198,7 @@ function ProjectSwitcher() {
           <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1" /><rect x="9" y="1.5" width="5.5" height="5.5" rx="1" />
           <rect x="1.5" y="9" width="5.5" height="5.5" rx="1" /><rect x="9" y="9" width="5.5" height="5.5" rx="1" />
         </svg>
-        {project?.name ?? 'No project'}
+        {project?.name ?? tr('No project')}
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#7d8590" strokeWidth="1.4">
           <polyline points="2,3.5 5,6.5 8,3.5" />
         </svg>
@@ -211,14 +216,14 @@ function ProjectSwitcher() {
               key={p.id}
               onClick={() => { selectProject(p.id); setOpen(false) }}
               className="nav-item"
-              title={`Switch to ${p.name}`}
+              title={tr('Switch to {0}', p.name)}
               style={{ padding: '8px 10px', fontSize: 12.5, color: p.id === project?.id ? '#eef0f2' : undefined }}
             >
               {p.name}
             </div>
           ))}
           {projects.length === 0 && (
-            <div style={{ padding: '8px 10px', fontSize: 12, color: 'var(--muted)' }}>No projects yet</div>
+            <div style={{ padding: '8px 10px', fontSize: 12, color: 'var(--muted)' }}>{tr('No projects yet')}</div>
           )}
           <div style={{ height: 1, background: 'var(--border)', margin: '4px 2px' }} />
           <div
@@ -230,7 +235,7 @@ function ProjectSwitcher() {
               <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1" /><rect x="9" y="1.5" width="5.5" height="5.5" rx="1" />
               <rect x="1.5" y="9" width="5.5" height="5.5" rx="1" /><rect x="9" y="9" width="5.5" height="5.5" rx="1" />
             </svg>
-            Manage all projects
+            {tr('Manage all projects')}
           </div>
         </div>
       )}
@@ -239,6 +244,7 @@ function ProjectSwitcher() {
 }
 
 export default function App() {
+  const tr = useTranslate()
   const location = useLocation()
   const navigate = useNavigate()
   const { project, projectsLoaded } = useApp()
@@ -267,7 +273,7 @@ export default function App() {
           </div>
           <div>
             <div style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.2 }}>2D Assets Pipeline</div>
-            <div style={{ fontSize: 10.5, color: 'var(--muted)', lineHeight: 1.2 }}>local asset generator</div>
+            <div style={{ fontSize: 10.5, color: 'var(--muted)', lineHeight: 1.2 }}>{tr('local asset generator')}</div>
           </div>
         </div>
 
@@ -281,9 +287,9 @@ export default function App() {
               ? location.pathname.startsWith('/assets')
               : location.pathname.startsWith(item.to)
             return (
-              <NavLink key={item.to} to={item.to} className={`nav-item${active ? ' active' : ''}`} title={item.label}>
+              <NavLink key={item.to} to={item.to} className={`nav-item${active ? ' active' : ''}`} title={tr(item.label)}>
                 {item.icon}
-                <span>{item.label}</span>
+                <span>{tr(item.label)}</span>
               </NavLink>
             )
           })}
@@ -297,8 +303,9 @@ export default function App() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <div style={{ height: 56, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 28px', borderBottom: '1px solid #23272e' }}>
           <ProjectSwitcher />
+          <div style={{ marginLeft: 'auto', marginRight: 16 }}><LanguageSelect /></div>
           <div
-            title="User Profile & Settings"
+            title={tr('User Profile & Settings')}
             style={{ width: 28, height: 28, borderRadius: '50%', background: '#2c3340', border: '1px solid var(--border-3)', flexShrink: 0, cursor: 'pointer' }}
           />
         </div>

@@ -1,9 +1,12 @@
+import { useTranslate } from '../i18n'
+import { LanguageSelect } from '../Language'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, storageUrl, timeAgo } from '../api'
 import { useApp } from '../AppContext'
 
 function NewProjectModal({ onClose }: { onClose: () => void }) {
+  const tr = useTranslate()
   const { refreshProjects, selectProject } = useApp()
   const navigate = useNavigate()
   const [name, setName] = useState('')
@@ -22,7 +25,7 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
       onClose()
       navigate('/settings')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to create project')
+      setError(e instanceof Error ? e.message : tr('Failed to create project'))
       setBusy(false)
     }
   }
@@ -30,8 +33,8 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>New Project</div>
-        <div className="field-label">Project name</div>
+        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>{tr('New Project')}</div>
+        <div className="field-label">{tr('Project name')}</div>
         <input
           className="input"
           autoFocus
@@ -41,7 +44,7 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
           placeholder="Pixel Dungeon"
           style={{ marginBottom: 14 }}
         />
-        <div className="field-label">Art style (you can refine this later in Project Settings)</div>
+        <div className="field-label">{tr('Art style (you can refine this later in Project Settings)')}</div>
         <textarea
           className="textarea"
           rows={3}
@@ -52,9 +55,9 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
         />
         {error && <div style={{ color: '#ff7b7b', fontSize: 12, marginBottom: 10 }}>{error}</div>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+          <button className="btn btn-secondary" onClick={onClose}>{tr('Cancel')}</button>
           <button className="btn btn-accent" disabled={busy || !name.trim()} onClick={create}>
-            Create Project
+            {tr('Create Project')}
           </button>
         </div>
       </div>
@@ -63,6 +66,7 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
 }
 
 function ProjectCard({ p, onOpen }: { p: import('../api').Project; onOpen: () => void }) {
+  const tr = useTranslate()
   const [hover, setHover] = useState(false)
   return (
     <div
@@ -105,7 +109,7 @@ function ProjectCard({ p, onOpen }: { p: import('../api').Project; onOpen: () =>
             minHeight: 36,
           }}
         >
-          {p.style_description || 'No art style defined yet.'}
+          {p.style_description || tr('No art style defined yet.')}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, minHeight: 14 }}>
           {p.palette.map((c, i) => (
@@ -117,8 +121,8 @@ function ProjectCard({ p, onOpen }: { p: import('../api').Project; onOpen: () =>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11, color: 'var(--muted)' }}>
-          <span>{p.asset_count} assets</span>
-          <span>Updated {timeAgo(p.updated_at)}</span>
+          <span>{p.asset_count} {tr('assets')}</span>
+          <span>{tr('Updated')} {timeAgo(p.updated_at, tr)}</span>
         </div>
       </div>
     </div>
@@ -126,6 +130,7 @@ function ProjectCard({ p, onOpen }: { p: import('../api').Project; onOpen: () =>
 }
 
 export default function ProjectsPage() {
+  const tr = useTranslate()
   const { projects, selectProject } = useApp()
   const navigate = useNavigate()
   const [showNew, setShowNew] = useState(false)
@@ -154,28 +159,29 @@ export default function ProjectsPage() {
           </div>
           <div>
             <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>2D Assets Pipeline</div>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.2 }}>local asset generator</div>
+            <div style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.2 }}>{tr('local asset generator')}</div>
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '36px 0 20px', gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <h1 style={{ marginBottom: 4 }}>Your Projects</h1>
+            <h1 style={{ marginBottom: 4 }}>{tr('Your Projects')}</h1>
             <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-              Pick a project to open its workspace, or start a new one.
+              {tr('Pick a project to open its workspace, or start a new one.')}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <LanguageSelect />
             {projects.length > 0 && (
               <input
                 className="input"
-                placeholder="Search projects…"
+                placeholder={tr('Search projects…')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 style={{ width: 220 }}
               />
             )}
-            <button className="btn btn-accent" onClick={() => setShowNew(true)}>+ New Project</button>
+            <button className="btn btn-accent" onClick={() => setShowNew(true)}>{tr('+ New Project')}</button>
           </div>
         </div>
 
@@ -189,17 +195,17 @@ export default function ProjectsPage() {
                 </svg>
               </div>
             </div>
-            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>No projects yet</div>
+            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>{tr('No projects yet')}</div>
             <div style={{ color: 'var(--muted)', fontSize: 12.5, marginBottom: 20 }}>
-              Create your first project to define an art style and start generating assets.
+              {tr('Create your first project to define an art style and start generating assets.')}
             </div>
-            <button className="btn btn-accent" onClick={() => setShowNew(true)}>+ New Project</button>
+            <button className="btn btn-accent" onClick={() => setShowNew(true)}>{tr('+ New Project')}</button>
           </div>
         )}
 
         {projects.length > 0 && filtered.length === 0 && (
           <div className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--muted)' }}>
-            No projects match “{query}”.
+            {tr('No projects match “')}{query}”.
           </div>
         )}
 

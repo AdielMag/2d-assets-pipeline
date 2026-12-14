@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { LlmProviderInfo, LlmSelection } from '../api'
@@ -160,6 +161,7 @@ export default function LlmChooser({ value, onChange, compact }: {
   onChange: (v: LlmSelection) => void
   compact?: boolean
 }) {
+  const tr = useTranslate()
   const providers = useLlmProviders()
   const current = providers.find((p) => p.name === (value.provider ?? 'claude')) ?? FALLBACK_PROVIDERS.find((p) => p.name === (value.provider ?? 'claude'))
 
@@ -183,7 +185,7 @@ export default function LlmChooser({ value, onChange, compact }: {
       <div className="seg-row">
         {providers.map((p) => {
           const hint = PROVIDER_HINTS[p.name] || `${p.label} LLM Provider`
-          const titleText = p.available ? hint : `${p.label} CLI not found on PATH`
+          const titleText = p.available ? hint : tr('{0} CLI not found on PATH', p.label)
           const Logo = PROVIDER_LOGOS[p.name]
           return (
             <div
@@ -210,7 +212,7 @@ export default function LlmChooser({ value, onChange, compact }: {
                 style={selectStyle}
                 value={value.model || current.default_model}
                 onChange={(e) => onChange({ ...value, model: e.target.value })}
-                title="Select reasoning LLM model"
+                title={tr('Select reasoning LLM model')}
               >
                 {current.models.map((m) => (
                   <option key={m} value={m} title={LLM_MODEL_INFO[m]?.perf ?? m}>
@@ -224,7 +226,7 @@ export default function LlmChooser({ value, onChange, compact }: {
                 style={{ ...selectStyle, flex: '0 0 auto' }}
                 value={value.effort || 'medium'}
                 onChange={(e) => onChange({ ...value, effort: e.target.value })}
-                title="Thinking reasoning effort budget (Low / Medium / High)"
+                title={tr('Thinking reasoning effort budget (Low / Medium / High)')}
               >
                 {current.efforts.map((ef) => (
                   <option key={ef} value={ef}>

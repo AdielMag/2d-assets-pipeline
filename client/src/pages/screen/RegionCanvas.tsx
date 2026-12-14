@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { storageUrl } from '../../api'
 import type { Region } from '../../api'
@@ -60,6 +61,7 @@ export function RegionCanvas({
   readOnly?: boolean
   height?: number | string
 }) {
+  const tr = useTranslate()
   const containerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
@@ -306,7 +308,7 @@ export function RegionCanvas({
         }}
       >
         <button
-          type="button" className="btn btn-secondary" title="Zoom out" disabled={zoom <= 1}
+          type="button" className="btn btn-secondary" title={tr('Zoom out')} disabled={zoom <= 1}
           style={{ padding: '3px 8px', fontSize: 13, height: 24, minWidth: 24 }}
           onClick={() => setZoom((z) => {
             const n = Math.max(1, Math.round((z - 0.25) * 100) / 100)
@@ -318,13 +320,13 @@ export function RegionCanvas({
         </button>
         <div
           onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }) }}
-          title="Reset zoom"
+          title={tr('Reset zoom')}
           style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-2)', padding: '0 6px', minWidth: 40, textAlign: 'center', cursor: 'pointer' }}
         >
           {Math.round(zoom * 100)}%
         </div>
         <button
-          type="button" className="btn btn-secondary" title="Zoom in"
+          type="button" className="btn btn-secondary" title={tr('Zoom in')}
           style={{ padding: '3px 8px', fontSize: 13, height: 24, minWidth: 24 }}
           onClick={() => setZoom((z) => Math.min(5, Math.round((z + 0.25) * 100) / 100))}
         >
@@ -332,7 +334,7 @@ export function RegionCanvas({
         </button>
         <div style={{ width: 1, height: 16, background: 'var(--border-2)', margin: '0 2px' }} />
         <button
-          type="button" className="btn btn-secondary" title="Pan (or hold Space)"
+          type="button" className="btn btn-secondary" title={tr('Pan (or hold Space)')}
           style={{
             padding: '3px 8px', fontSize: 11, height: 24,
             background: panMode ? 'var(--accent)' : undefined, color: panMode ? '#0e1116' : undefined,
@@ -409,7 +411,7 @@ export function RegionCanvas({
                 <div
                   key={h.id}
                   onPointerDown={(e) => { if (!isPanning) beginEdit(e, r, h.id) }}
-                  title={`Drag to resize (${h.id.toUpperCase()})`}
+                  title={tr('Drag to resize ({0})', h.id.toUpperCase())}
                   style={{
                     position: 'absolute', width: 10, height: 10, borderRadius: 3, background: r.color,
                     border: '1.5px solid #0e1116', boxShadow: '0 0 4px rgba(0,0,0,0.5)',
@@ -474,7 +476,7 @@ export function RegionCanvas({
                 style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
               />
             </div>
-            {(['Source', 'Rebuilt'] as const).map((label, i) => (
+            {([tr('Source'), tr('Rebuilt')] as const).map((label, i) => (
               <div
                 key={label}
                 style={{

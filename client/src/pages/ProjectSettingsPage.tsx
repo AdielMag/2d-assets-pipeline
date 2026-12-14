@@ -1,9 +1,11 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { api, storageUrl } from '../api'
 import type { Project } from '../api'
 import { useApp } from '../AppContext'
 
 function PaletteEditor({ palette, onChange }: { palette: string[]; onChange: (p: string[]) => void }) {
+  const tr = useTranslate()
   return (
     <div style={{ display: 'flex', gap: 14, marginBottom: 20, flexWrap: 'wrap' }}>
       {palette.map((hex, i) => (
@@ -13,7 +15,7 @@ function PaletteEditor({ palette, onChange }: { palette: string[]; onChange: (p:
               width: 38, height: 38, borderRadius: 9, border: '1px solid rgba(255,255,255,0.12)',
               background: hex, cursor: 'pointer', position: 'relative', display: 'block',
             }}
-            title="Click to change, right-click to remove"
+            title={tr('Click to change, right-click to remove')}
             onContextMenu={(e) => { e.preventDefault(); onChange(palette.filter((_, j) => j !== i)) }}
           >
             <input
@@ -59,6 +61,7 @@ function Stepper({ value, onChange }: { value: number; onChange: (v: number) => 
 }
 
 export default function ProjectSettingsPage() {
+  const tr = useTranslate()
   const { project, refreshProjects } = useApp()
   const [draft, setDraft] = useState<Project | null>(null)
   const [saving, setSaving] = useState(false)
@@ -69,7 +72,7 @@ export default function ProjectSettingsPage() {
   useEffect(() => setDraft(project ? { ...project } : null), [project?.id])
 
   if (!project || !draft) {
-    return <div style={{ color: 'var(--muted)' }}>No project selected. Create one on the Projects page.</div>
+    return <div style={{ color: 'var(--muted)' }}>{tr('No project selected. Create one on the Projects page.')}</div>
   }
 
   const set = <K extends keyof Project>(key: K, value: Project[K]) =>
@@ -102,7 +105,7 @@ export default function ProjectSettingsPage() {
       const res = await api.browseUnityPath(project.id)
       if (res.unity_path) set('unity_path', res.unity_path)
     } catch (e) {
-      console.error('Failed to open folder picker', e)
+      console.error(tr('Failed to open folder picker'), e)
     } finally {
       setBrowsing(false)
     }
@@ -117,20 +120,20 @@ export default function ProjectSettingsPage() {
     <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>
-          <h1 style={{ marginBottom: 3 }}>Project Settings</h1>
+          <h1 style={{ marginBottom: 3 }}>{tr('Project Settings')}</h1>
           <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{project.name}</div>
         </div>
         <button className="btn btn-accent" disabled={saving} onClick={save} style={{ padding: '9px 18px' }}>
-          {savedFlash ? '✓ Saved' : 'Save Changes'}
+          {savedFlash ? tr('✓ Saved') : tr('Save Changes')}
         </button>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: 22, alignItems: 'start', minWidth: 0 }}>
         {/* Art Style */}
         <div className="card" style={{ padding: 22, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 16 }}>Art Style</div>
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 16 }}>{tr('Art Style')}</div>
 
-          <div className="field-label">Project name</div>
+          <div className="field-label">{tr('Project name')}</div>
           <input
             className="input"
             value={draft.name}
@@ -138,7 +141,7 @@ export default function ProjectSettingsPage() {
             style={{ marginBottom: 18 }}
           />
 
-          <div className="field-label">Style description</div>
+          <div className="field-label">{tr('Style description')}</div>
           <textarea
             className="textarea"
             rows={4}
@@ -148,10 +151,10 @@ export default function ProjectSettingsPage() {
             style={{ marginBottom: 18 }}
           />
 
-          <div className="field-label" style={{ marginBottom: 8 }}>Palette</div>
+          <div className="field-label" style={{ marginBottom: 8 }}>{tr('Palette')}</div>
           <PaletteEditor palette={draft.palette} onChange={(p) => set('palette', p)} />
 
-          <div className="field-label" style={{ marginBottom: 8 }}>Reference images</div>
+          <div className="field-label" style={{ marginBottom: 8 }}>{tr('Reference images')}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10 }}>
             {draft.reference_images.map((rel) => (
               <div key={rel} style={{ position: 'relative' }}>
@@ -162,7 +165,7 @@ export default function ProjectSettingsPage() {
                 />
                 <div
                   onClick={async () => { await api.removeReference(project.id, rel); await refreshProjects() }}
-                  title="Remove"
+                  title={tr('Remove')}
                   style={{
                     position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 5,
                     background: 'rgba(20,22,26,0.85)', color: 'var(--text-3)', display: 'flex',
@@ -200,15 +203,15 @@ export default function ProjectSettingsPage() {
         {/* Unity Integration */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
           <div className="card" style={{ padding: 22, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 16 }}>Unity Integration</div>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 16 }}>{tr('Unity Integration')}</div>
 
-            <div className="field-label">Unity project path</div>
+            <div className="field-label">{tr('Unity project path')}</div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
               <input
                 className="input mono"
                 value={draft.unity_path}
                 readOnly
-                placeholder="Not set — browse to your Unity project folder"
+                placeholder={tr('Not set — browse to your Unity project folder')}
                 style={{ fontSize: 12, flex: 1, cursor: 'default' }}
               />
               <button
@@ -218,22 +221,22 @@ export default function ProjectSettingsPage() {
                 onClick={browseUnityPath}
                 style={{ padding: '0 14px', whiteSpace: 'nowrap' }}
               >
-                {browsing ? 'Waiting…' : 'Browse…'}
+                {browsing ? tr('Waiting…') : tr('Browse…')}
               </button>
             </div>
 
-            <div className="field-label" style={{ marginBottom: 8 }}>Default pixels per unit</div>
+            <div className="field-label" style={{ marginBottom: 8 }}>{tr('Default pixels per unit')}</div>
             <div style={{ marginBottom: 18 }}>
               <Stepper value={draft.ppu} onChange={(v) => set('ppu', v)} />
             </div>
 
-            <div className="field-label" style={{ marginBottom: 8 }}>Default filter mode</div>
+            <div className="field-label" style={{ marginBottom: 8 }}>{tr('Default filter mode')}</div>
             <div className="seg-row" style={{ marginBottom: 18 }}>
               <div className={`seg${draft.filter_mode === 'point' ? ' active' : ''}`} onClick={() => set('filter_mode', 'point')}>Point</div>
               <div className={`seg${draft.filter_mode === 'bilinear' ? ' active' : ''}`} onClick={() => set('filter_mode', 'bilinear')}>Bilinear</div>
             </div>
 
-            <div className="field-label" style={{ marginBottom: 8 }}>Default wrap mode</div>
+            <div className="field-label" style={{ marginBottom: 8 }}>{tr('Default wrap mode')}</div>
             <div className="seg-row" style={{ marginBottom: 18 }}>
               <div className={`seg${draft.wrap_mode === 'clamp' ? ' active' : ''}`} onClick={() => set('wrap_mode', 'clamp')}>Clamp</div>
               <div className={`seg${draft.wrap_mode === 'repeat' ? ' active' : ''}`} onClick={() => set('wrap_mode', 'repeat')}>Repeat</div>
@@ -257,17 +260,15 @@ export default function ProjectSettingsPage() {
                 />
               </div>
               <div>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>Power-of-two textures</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{tr('Power-of-two textures')}</div>
                 <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.4 }}>
-                  Pads UI / icon / sprite exports to POT with transparent margin. Tiles &amp; sheets untouched.
+                  {tr('Pads UI / icon / sprite exports to POT with transparent margin. Tiles & sheets untouched.')}
                 </div>
               </div>
             </div>
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--muted-2)', lineHeight: 1.5, padding: '0 4px' }}>
-            These defaults apply to new assets. Each asset can override PPU, filter mode and 9-slice borders
-            individually in Asset Detail. Each domain's own export path can be overridden on the Assets page
-            (📁 next to its name).
+            {tr("These defaults apply to new assets. Each asset can override PPU, filter mode and 9-slice borders individually in Asset Detail. Each domain's own export path can be overridden on the Assets page (📁 next to its name).")}
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { TYPE_DOT, TYPE_LABEL } from '../../api'
 import type { SplitProposal } from '../../api'
@@ -63,6 +64,7 @@ export function SplitPanel({
   busy: boolean
   error: string
 }) {
+  const tr = useTranslate()
   const acceptedCount = useMemo(
     () => proposals.filter((p) => accepted.has(proposalKey(p))).length,
     [proposals, accepted],
@@ -81,8 +83,8 @@ export function SplitPanel({
       <div className="card" style={{ padding: 12, marginBottom: 12 }}>
         <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
           {error
-            ? 'Could not check for sub-assets.'
-            : 'Every element reads as a single piece — nothing to divide.'}
+            ? tr('Could not check for sub-assets.')
+            : tr('Every element reads as a single piece — nothing to divide.')}
         </div>
         <button
           className="btn btn-secondary"
@@ -90,7 +92,7 @@ export function SplitPanel({
           disabled={busy}
           onClick={onRerun}
         >
-          {error ? 'Try again' : 'Look again'}
+          {error ? tr('Try again') : tr('Look again')}
         </button>
       </div>
     )
@@ -99,11 +101,10 @@ export function SplitPanel({
   return (
     <div className="card" style={{ padding: 12, marginBottom: 12 }}>
       <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 3 }}>
-        {proposals.length} element{proposals.length === 1 ? '' : 's'} could be split
+        {tr('{0} element{1} could be split', proposals.length, proposals.length === 1 ? '' : 's')}
       </div>
       <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.5, marginBottom: 10 }}>
-        An element that holds something else is only reusable once the pieces are separated.
-        Ticked ones become sub-assets; the frame is then cut empty.
+        {tr('An element that holds something else is only reusable once the pieces are separated. Ticked ones become sub-assets; the frame is then cut empty.')}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 340, overflowY: 'auto', marginBottom: 10 }}>
@@ -145,7 +146,7 @@ export function SplitPanel({
                     background: `${KIND_COLOR[p.kind]}18`,
                   }}
                 >
-                  {KIND_LABEL[p.kind]}
+                  {tr(KIND_LABEL[p.kind])}
                 </span>
               </div>
               <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.5, marginBottom: 7 }}>
@@ -154,12 +155,12 @@ export function SplitPanel({
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                 {p.replace_parent && (
                   <span style={{ fontSize: 10, color: 'var(--warm)', padding: '2px 0', width: '100%' }}>
-                    The original box is replaced by these.
+                    {tr('The original box is replaced by these.')}
                   </span>
                 )}
                 {p.rebuilds_parent && !p.replace_parent && (
                   <span style={{ fontSize: 10, color: 'var(--warm)', padding: '2px 0', width: '100%' }}>
-                    Already built — {p.region_name} will be cut again, empty this time.
+                    {tr('Already built —')} {p.region_name} {tr('will be cut again, empty this time.')}
                   </span>
                 )}
                 {p.children.map((c, i) => (
@@ -189,8 +190,8 @@ export function SplitPanel({
         onClick={onApply}
       >
         {applying
-          ? 'Splitting…'
-          : `Split ${acceptedCount} element${acceptedCount === 1 ? '' : 's'}`}
+          ? tr('Splitting…')
+          : tr('Split {0} element{1}', acceptedCount, acceptedCount === 1 ? '' : 's')}
       </button>
       <button
         className="btn btn-secondary"
@@ -198,7 +199,7 @@ export function SplitPanel({
         disabled={busy || applying}
         onClick={onRerun}
       >
-        Look again
+        {tr('Look again')}
       </button>
     </div>
   )

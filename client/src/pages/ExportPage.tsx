@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n'
 import { useEffect, useState } from 'react'
 import { api, storageUrl, resolveAtlasParent, resolveDomainFolder, TYPE_LABEL } from '../api'
 import type { Asset, Atlas } from '../api'
@@ -41,6 +42,7 @@ function DomainExportPaths({ atlases, unityPath, onChanged }: {
   unityPath: string
   onChanged: () => void
 }) {
+  const tr = useTranslate()
   const [browsing, setBrowsing] = useState<number | null>(null)
   const rows = flattenAtlasTree(buildAtlasTree(atlases))
 
@@ -50,7 +52,7 @@ function DomainExportPaths({ atlases, unityPath, onChanged }: {
       const res = await api.browseAtlasExportPath(id)
       if (res.path != null) { await api.updateAtlas(id, { export_path: res.path }); onChanged() }
     } catch (e) {
-      console.error('Failed to open folder picker', e)
+      console.error(tr('Failed to open folder picker'), e)
     } finally {
       setBrowsing(null)
     }
@@ -65,9 +67,9 @@ function DomainExportPaths({ atlases, unityPath, onChanged }: {
 
   return (
     <div className="card" style={{ padding: 20 }}>
-      <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>Domain Export Paths</div>
+      <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>{tr('Domain Export Paths')}</div>
       <div style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.5, marginBottom: 14 }}>
-        Where each domain's sprite atlas lands inside the Unity project. Always nested under{' '}
+        {tr("Where each domain's sprite atlas lands inside the Unity project. Always nested under")}{' '}
         <code className="mono" style={{ color: 'var(--text-3)' }}>Assets/Sprites/</code>.
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -101,22 +103,22 @@ function DomainExportPaths({ atlases, unityPath, onChanged }: {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  title="Reset to default location"
+                  title={tr('Reset to default location')}
                   onClick={() => reset(atlas.id)}
                   style={{ padding: '4px 9px', fontSize: 11, flexShrink: 0 }}
                 >
-                  Reset
+                  {tr('Reset')}
                 </button>
               )}
               <button
                 type="button"
                 className="btn btn-secondary"
                 disabled={browsing === atlas.id || !unityPath}
-                title={unityPath ? 'Pick a folder under Assets/Sprites/' : 'Set the Unity project path in Project Settings first'}
+                title={unityPath ? tr('Pick a folder under Assets/Sprites/') : tr('Set the Unity project path in Project Settings first')}
                 onClick={() => browse(atlas.id)}
                 style={{ padding: '4px 10px', fontSize: 11, whiteSpace: 'nowrap', flexShrink: 0 }}
               >
-                {browsing === atlas.id ? 'Waiting…' : 'Browse…'}
+                {browsing === atlas.id ? tr('Waiting…') : tr('Browse…')}
               </button>
             </div>
           )
@@ -152,6 +154,7 @@ function JsonPreview({ settings }: { settings: Record<string, unknown> }) {
 }
 
 export default function ExportPage() {
+  const tr = useTranslate()
   const { project } = useApp()
   const [assets, setAssets] = useState<Asset[]>([])
   const [atlases, setAtlases] = useState<Atlas[]>([])
@@ -186,7 +189,7 @@ export default function ExportPage() {
   }, [previewAssetId, assets])
 
   if (!project) {
-    return <div style={{ color: 'var(--muted)' }}>No project selected. Create one on the Projects page.</div>
+    return <div style={{ color: 'var(--muted)' }}>{tr('No project selected. Create one on the Projects page.')}</div>
   }
 
   const selectedIds = Object.entries(selected).filter(([, v]) => v).map(([k]) => Number(k))
@@ -199,15 +202,15 @@ export default function ExportPage() {
       const res = await api.exportAssets(project.id, selectedIds)
       const builtAtlases = res.atlases?.built_atlases ?? []
       const atlasNote = builtAtlases.length
-        ? ` — built ${builtAtlases.length} sprite atlas${builtAtlases.length === 1 ? '' : 'es'} (${builtAtlases.join(', ')})`
+        ? tr(' — built {0} sprite atlas{1} ({2})', builtAtlases.length, builtAtlases.length === 1 ? '' : 'es', builtAtlases.join(', '))
         : ''
-      setMessage(`Exported ${res.exported.length} asset${res.exported.length === 1 ? '' : 's'} to ${project.unity_path}${atlasNote}`)
+      setMessage(tr('Exported {0} asset{1} to {2}{3}', res.exported.length, res.exported.length === 1 ? '' : 's', project.unity_path, atlasNote))
       setErrors(res.errors.map((e) => {
         const a = assets.find((x) => x.id === e.asset_id)
         return `${a?.name ?? e.asset_id}: ${e.error}`
       }))
     } catch (e) {
-      setErrors([e instanceof Error ? e.message : 'Export failed'])
+      setErrors([e instanceof Error ? e.message : tr('Export failed')])
     } finally {
       setBusy(false)
     }
@@ -219,7 +222,7 @@ export default function ExportPage() {
       await api.installImporter(project.id)
       setStatus(await api.exportStatus(project.id))
     } catch (e) {
-      setErrors([e instanceof Error ? e.message : 'Install failed'])
+      setErrors([e instanceof Error ? e.message : tr('Install failed')])
     }
   }
 
@@ -246,7 +249,7 @@ export default function ExportPage() {
   return (
     <>
       <div style={{ marginBottom: 20 }}>
-        <h1 style={{ marginBottom: 3 }}>Export to Unity</h1>
+        <h1 style={{ marginBottom: 3 }}>{tr('Export to Unity')}</h1>
         <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{project.name}</div>
       </div>
 
@@ -254,10 +257,10 @@ export default function ExportPage() {
         {/* Asset checklist */}
         <div className="card" style={{ padding: 20 }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>
-            Select Assets · {selectedIds.length} of {assets.length}
+            {tr('Select Assets · {0} of {1}', selectedIds.length, assets.length)}
           </div>
           {assets.length === 0 && (
-            <div style={{ fontSize: 12, color: 'var(--muted)' }}>No assets in this project yet.</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>{tr('No assets in this project yet.')}</div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {assets.map((a) => {
@@ -296,7 +299,7 @@ export default function ExportPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12.5, fontWeight: 600 }}>{a.name}</div>
                     <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>
-                      {TYPE_LABEL[a.type]} · v{a.versions.length}{exportable ? '' : ' — nothing generated yet'}
+                      {TYPE_LABEL[a.type]} · v{a.versions.length}{exportable ? '' : tr(' — nothing generated yet')}
                     </div>
                   </div>
                 </div>
@@ -308,8 +311,8 @@ export default function ExportPage() {
         {/* Export panel */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="card" style={{ padding: 20 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>Unity Export</div>
-            <div className="field-label" style={{ fontSize: 11, marginBottom: 5 }}>Unity project path</div>
+            <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>{tr('Unity Export')}</div>
+            <div className="field-label" style={{ fontSize: 11, marginBottom: 5 }}>{tr('Unity project path')}</div>
             <div
               className="mono"
               style={{
@@ -318,10 +321,10 @@ export default function ExportPage() {
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}
             >
-              {project.unity_path || 'Not set — configure it in Project Settings'}
+              {project.unity_path || tr('Not set — configure it in Project Settings')}
             </div>
 
-            <div className="field-label" style={{ fontSize: 11, marginBottom: 6 }}>Output layout</div>
+            <div className="field-label" style={{ fontSize: 11, marginBottom: 6 }}>{tr('Output layout')}</div>
             <div
               className="mono"
               style={{
@@ -335,16 +338,16 @@ export default function ExportPage() {
                   {i === layoutPreview.length - 1 && selectedIds.length <= 4 ? '└─ ' : '├─ '}{p}<br />
                 </span>
               ))}
-              {selectedIds.length > 4 && <span>└─ … {selectedIds.length - 4} more<br /></span>}
-              {selectedIds.length === 0 && <span style={{ color: 'var(--muted-2)' }}>nothing selected</span>}
+              {selectedIds.length > 4 && <span>└─ … {selectedIds.length - 4} {tr('more')}<br /></span>}
+              {selectedIds.length === 0 && <span style={{ color: 'var(--muted-2)' }}>{tr('nothing selected')}</span>}
             </div>
 
             <div className="field-label" style={{ fontSize: 11, marginBottom: 6 }}>
-              Sprite atlases (one Unity SpriteAtlas per domain, built automatically — no manual step)
+              {tr('Sprite atlases (one Unity SpriteAtlas per domain, built automatically — no manual step)')}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 16 }}>
               {atlasCounts.size === 0 && unassignedCount === 0 && (
-                <div style={{ fontSize: 11.5, color: 'var(--muted-2)' }}>nothing selected</div>
+                <div style={{ fontSize: 11.5, color: 'var(--muted-2)' }}>{tr('nothing selected')}</div>
               )}
               {[...atlasCounts.entries()].map(([name, count]) => (
                 <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11.5 }}>
@@ -352,12 +355,12 @@ export default function ExportPage() {
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)' }} />
                     {name}<span className="mono" style={{ color: 'var(--muted-2)' }}>.spriteatlas</span>
                   </span>
-                  <span style={{ color: 'var(--muted)' }}>{count} sprite{count === 1 ? '' : 's'}</span>
+                  <span style={{ color: 'var(--muted)' }}>{tr('{0} sprite{1}', count, count === 1 ? '' : 's')}</span>
                 </div>
               ))}
               {unassignedCount > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--muted-2)' }}>
-                  <span>No domain — legacy type folder, not atlas-packed</span>
+                  <span>{tr('No domain — legacy type folder, not atlas-packed')}</span>
                   <span>{unassignedCount}</span>
                 </div>
               )}
@@ -373,11 +376,11 @@ export default function ExportPage() {
               {status?.importer_installed ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 600, color: 'var(--green)' }}>
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)' }} />
-                  Installed
+                  {tr('Installed')}
                 </div>
               ) : (
                 <button className="btn btn-secondary" style={{ padding: '5px 10px', fontSize: 11 }} onClick={install}>
-                  Install into Unity project
+                  {tr('Install into Unity project')}
                 </button>
               )}
             </div>
@@ -390,14 +393,14 @@ export default function ExportPage() {
               className="btn btn-accent"
               disabled={busy || selectedIds.length === 0 || !project.unity_path}
               onClick={doExport}
-              title="Export selected assets and build sprite atlases into Unity project"
+              title={tr('Export selected assets and build sprite atlases into Unity project')}
               style={{ width: '100%', fontWeight: 700, padding: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M8 10.5V1.8M8 1.8L5 4.8M8 1.8l3 3" />
                 <path d="M1.8 9.5v3.7a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.5" />
               </svg>
-              <span>{busy ? 'Exporting…' : `Export ${selectedIds.length} Selected Asset${selectedIds.length === 1 ? '' : 's'} →`}</span>
+              <span>{busy ? tr('Exporting…') : tr('Export {0} Selected Asset{1} →', selectedIds.length, selectedIds.length === 1 ? '' : 's')}</span>
             </button>
           </div>
 
